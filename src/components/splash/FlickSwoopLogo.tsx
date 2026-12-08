@@ -165,7 +165,7 @@ const K_ARMS_CLIP: ClipRect = {
 };
 
 const F_LETTER = packLetter(
-  'flick-f',
+  'flix-f',
   F_PATH,
   0,
   [
@@ -184,7 +184,7 @@ const SLIDE_END_MS = ZOOM_END_MS + SLIDE_MS;
 export const WORD_REVEAL_MS = ZOOM_END_MS;
 
 const L_LETTER = packLetter(
-  'flick-l',
+  'flix-l',
   L_PATH,
   ZOOM_END_MS,
   [
@@ -195,7 +195,7 @@ const L_LETTER = packLetter(
   { x: 330, y: 0, width: 420, height: LOGO_VB_H },
 );
 const I_LETTER = packLetter(
-  'flick-i',
+  'flix-i',
   I_PATH,
   letterEndMs(L_LETTER),
   [vLine(I_STEM_X, 0.5, 686.5, 120)],
@@ -203,7 +203,7 @@ const I_LETTER = packLetter(
   { x: 680, y: 0, width: 220, height: LOGO_VB_H },
 );
 const C_LETTER = packLetter(
-  'flick-c',
+  'flix-c',
   C_PATH,
   letterEndMs(I_LETTER),
   [
@@ -215,7 +215,7 @@ const C_LETTER = packLetter(
   { x: 780, y: 0, width: 540, height: LOGO_VB_H },
 );
 const K_STEM_LETTER = packLetter(
-  'flick-k-stem',
+  'flix-k-stem',
   K_PATH,
   letterEndMs(C_LETTER),
   [vLine(K_STEM_X, 0.5, 726.594, 132)],
@@ -223,7 +223,7 @@ const K_STEM_LETTER = packLetter(
   inflate(K_STEM_CLIP, 16),
 );
 const K_ARMS_LETTER = packLetter(
-  'flick-k-arms',
+  'flix-k-arms',
   K_PATH,
   letterEndMs(K_STEM_LETTER),
   [
@@ -299,11 +299,11 @@ const MaskedGlyph = ({
   return <G clipPath={`url(#${letter.maskId}-clip)`}>{fillPath}</G>;
 };
 
-interface FlickSwoopLogoProps {
+interface FlixSwoopLogoProps {
   onDrawEnd: () => void;
 }
 
-export const FlickSwoopLogo = memo(function FlickSwoopLogo({ onDrawEnd }: FlickSwoopLogoProps) {
+export const FlixSwoopLogo = memo(function FlixSwoopLogo({ onDrawEnd }: FlixSwoopLogoProps) {
   const { width: windowWidth } = useWindowDimensions();
   const { width, height } = splashLogoSize(windowWidth);
   const pixelOffset = (F_OFFSET_VB / LOGO_VB_W) * width;
@@ -357,7 +357,7 @@ export const FlickSwoopLogo = memo(function FlickSwoopLogo({ onDrawEnd }: FlickS
   return (
     <Animated.View
       accessible
-      accessibilityLabel="Flick"
+      accessibilityLabel="Flix"
       pointerEvents="none"
       collapsable={false}
       style={[{ width, height, overflow: 'visible' }, zoomStyle]}
