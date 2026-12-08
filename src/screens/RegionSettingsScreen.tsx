@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 import { ArrowLeft, Check, Search as SearchIcon } from 'lucide-react-native';
 import { Box } from '@/components/ui/box';
 import { VStack } from '@/components/ui/vstack';
@@ -19,6 +20,7 @@ import { useHomeData } from '@/src/hooks/useHomeData';
 import { TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
 
 export const RegionSettingsScreen = () => {
+  const { t, isRTL } = useAppLanguage();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   const { region, setRegion } = useCatalogRegion();
@@ -54,7 +56,7 @@ export const RegionSettingsScreen = () => {
           className="rounded-full"
           focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
         >
-          <Icon as={ArrowLeft} size="xl" className="text-foreground" />
+          <Icon as={ArrowLeft} size="xl" className="text-foreground" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
         </Focusable>
         <Heading size="xl" bold className="text-foreground">
           {t('catalogRegion')}
