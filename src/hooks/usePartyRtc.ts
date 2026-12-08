@@ -15,7 +15,7 @@ import type {
 } from '@/src/party/protocol';
 import { ensureCallPermissions } from '@/src/utils/callPermissions';
 import { isMacCatalyst, isTV } from '@/src/utils/tv';
-import { FlixMacRtc, macRtcAvailable, macRtcEmitter } from '@/src/native/FlixMacRtc';
+import { FlixMacRtc, macRtcAvailable, macRtcEmitter } from '@/src/native/FlickMacRtc';
 
 const RTC_CONFIG = {
   iceServers: [{ urls: 'stun:stun.l.google.com:19302' }],
