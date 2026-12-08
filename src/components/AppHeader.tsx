@@ -1,7 +1,7 @@
 import { HStack } from '@/components/ui/hstack';
 import { Box } from '@/components/ui/box';
 import { Text } from '@/components/ui/text';
-import { FlixLogo } from '@/src/components/FlixLogo';
+import { FlixLogo } from '@/components/FlickLogo';
 import type { ReactNode } from 'react';
 import Animated, {
   Extrapolation,
