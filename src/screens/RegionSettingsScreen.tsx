@@ -57,14 +57,13 @@ export const RegionSettingsScreen = () => {
           <Icon as={ArrowLeft} size="xl" className="text-foreground" />
         </Focusable>
         <Heading size="xl" bold className="text-foreground">
-          Catalog region
+          {t('catalogRegion')}
         </Heading>
       </HStack>
 
       <VStack space="md" className="flex-1 px-4">
         <Text className="text-muted-foreground">
-          Top 10 in your country, streaming shelves, and genres follow this
-          region. Worldwide Top 10 rows stay global.
+          {t('catalogRegionHint')}
         </Text>
 
         <Input className="h-12 rounded-full bg-card">
@@ -72,7 +71,7 @@ export const RegionSettingsScreen = () => {
             <InputIcon as={SearchIcon} />
           </InputSlot>
           <InputField
-            placeholder="Search countries"
+            placeholder="{t('searchCountries')}"
             value={query}
             onChangeText={setQuery}
             autoCorrect={false}
@@ -116,7 +115,7 @@ export const RegionSettingsScreen = () => {
             })}
             {filtered.length === 0 ? (
               <Text className="py-8 text-center text-muted-foreground">
-                No countries match that search.
+                {t('noCountries')}
               </Text>
             ) : null}
           </VStack>
