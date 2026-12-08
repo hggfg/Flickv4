@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Alert } from 'react-native';
-import { Languages } from 'lucide-react-native';
+import { Modal, Pressable, View } from 'react-native';
+import { Languages, Check } from 'lucide-react-native';
 import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 import {
   Bug,
@@ -74,6 +74,7 @@ export const SettingsScreen = () => {
   const { region } = useCatalogRegion();
   const regionName = getRegionName(region);
   const [updaterOpen, setUpdaterOpen] = useState(false);
+  const [languagePickerOpen, setLanguagePickerOpen] = useState(false);
   const { displayName, setDisplayName } = useWatchParty();
   const [nameDraft, setNameDraft] = useState(displayName);
 
@@ -96,12 +97,7 @@ export const SettingsScreen = () => {
             icon={Languages}
             label={t('appLanguage')}
             value={language === 'ar' ? t('arabic') : language === 'fr' ? t('french') : t('english')}
-            onPress={() => Alert.alert(t('appLanguage'), undefined, [
-              { text: t('english'), onPress: () => void setLanguage('en') },
-              { text: t('arabic'), onPress: () => void setLanguage('ar') },
-              { text: t('french'), onPress: () => void setLanguage('fr') },
-              { text: t('cancel'), style: 'cancel' },
-            ])}
+            onPress={() => setLanguagePickerOpen(true)}
           />
           <MenuRow
             icon={Users}
@@ -199,6 +195,55 @@ export const SettingsScreen = () => {
           />
         </VStack>
       </ScrollView>
+
+      <Modal
+        visible={languagePickerOpen}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={() => setLanguagePickerOpen(false)}
+      >
+        <Pressable
+          onPress={() => setLanguagePickerOpen(false)}
+          style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 24, backgroundColor: 'rgba(0,0,0,0.72)' }}
+        >
+          <Pressable
+            onPress={() => undefined}
+            style={{ width: '100%', maxWidth: 420, alignSelf: 'center', borderRadius: 18, padding: 20, backgroundColor: '#202020', borderWidth: 1, borderColor: '#3A3A3A' }}
+          >
+            <View style={{ marginBottom: 16 }}>
+              <Text size="xl" bold className="text-typography-white">{t('appLanguage')}</Text>
+              <Text size="xs" className="mt-1" style={{ color: '#B8B8B8' }}>{t('languagePickerHint')}</Text>
+            </View>
+            {([
+              { code: 'en' as const, label: t('english') },
+              { code: 'ar' as const, label: t('arabic') },
+              { code: 'fr' as const, label: t('french') },
+            ]).map((option) => {
+              const selected = language === option.code;
+              return (
+                <Pressable
+                  key={option.code}
+                  onPress={() => {
+                    setLanguagePickerOpen(false);
+                    void setLanguage(option.code);
+                  }}
+                  style={{ minHeight: 54, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, marginBottom: 8, borderRadius: 12, borderWidth: 1, borderColor: selected ? '#E50914' : '#454545', backgroundColor: selected ? 'rgba(229,9,20,0.14)' : '#292929' }}
+                >
+                  <View style={{ width: 22, height: 22, borderRadius: 5, alignItems: 'center', justifyContent: 'center', marginRight: 12, borderWidth: 1.5, borderColor: selected ? '#FF5963' : '#A7A7A7', backgroundColor: selected ? '#E50914' : 'transparent' }}>
+                    {selected ? <Icon as={Check} size="xs" style={{ color: '#FFFFFF' }} /> : null}
+                  </View>
+                  <Text className="flex-1" style={{ color: selected ? '#FFFFFF' : '#E5E5E5', fontWeight: selected ? '700' : '500' }}>{option.label}</Text>
+                  {selected ? <Text size="xs" style={{ color: '#FF6972' }}>{t('selected')}</Text> : null}
+                </Pressable>
+              );
+            })}
+            <Pressable onPress={() => setLanguagePickerOpen(false)} style={{ alignSelf: 'flex-end', paddingHorizontal: 12, paddingVertical: 10, marginTop: 2 }}>
+              <Text style={{ color: '#F0F0F0', fontWeight: '600' }}>{t('cancel')}</Text>
+            </Pressable>
+          </Pressable>
+        </Pressable>
+      </Modal>
 
       <UpdateModal
         visible={updaterOpen}
