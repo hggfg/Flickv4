@@ -15,7 +15,7 @@ import type {
 } from '@/src/party/protocol';
 import { ensureCallPermissions } from '@/src/utils/callPermissions';
 import { isMacCatalyst, isTV } from '@/src/utils/tv';
-import { FlickMacRtc, macRtcAvailable, macRtcEmitter } from '@/src/native/FlickMacRtc';
+import { FlixMacRtc, macRtcAvailable, macRtcEmitter } from '@/src/native/FlixMacRtc';
 
 const RTC_CONFIG = {
   iceServers: [{ urls: 'stun:stun.l.google.com:19302' }],
@@ -126,7 +126,7 @@ export const usePartyRtc = ({
     if (macRtcAvailable) {
       macPeersRef.current.delete(id);
       macRemoteReadyRef.current.delete(id);
-      void FlickMacRtc?.closePeer(id).catch(() => {});
+      void FlixMacRtc?.closePeer(id).catch(() => {});
       pendingIceRef.current.delete(id);
       return;
     }
@@ -163,7 +163,7 @@ export const usePartyRtc = ({
 
   const stopLocal = useCallback(() => {
     if (macRtcAvailable) {
-      void FlickMacRtc?.leave().catch(() => {});
+      void FlixMacRtc?.leave().catch(() => {});
     } else {
       localRef.current?.getTracks().forEach((track) => track.stop());
       localRef.current = null;
@@ -187,7 +187,7 @@ export const usePartyRtc = ({
       if (!payload.candidate) continue;
       try {
         if (macRtcAvailable) {
-          await FlickMacRtc?.addIce(
+          await FlixMacRtc?.addIce(
             id,
             payload.candidate,
             payload.sdpMid ?? null,
@@ -300,7 +300,7 @@ export const usePartyRtc = ({
     async (peerId: string, iceRestart = false) => {
       if (macRtcAvailable) {
         attachPeer(peerId);
-        const offer = await FlickMacRtc?.createOffer(peerId, iceRestart);
+        const offer = await FlixMacRtc?.createOffer(peerId, iceRestart);
         const sdp = offer?.sdp;
         if (!sdp) return false;
         send({
@@ -422,7 +422,7 @@ export const usePartyRtc = ({
           if (!payload.candidate) return;
           try {
             if (macRtcAvailable) {
-              await FlickMacRtc?.addIce(
+              await FlixMacRtc?.addIce(
                 from,
                 payload.candidate,
                 payload.sdpMid ?? null,
@@ -447,10 +447,10 @@ export const usePartyRtc = ({
         if (payload.type === 'offer' && payload.sdp) {
           if (macRtcAvailable) {
             attachPeer(from);
-            await FlickMacRtc?.setRemote(from, 'offer', payload.sdp);
+            await FlixMacRtc?.setRemote(from, 'offer', payload.sdp);
             macRemoteReadyRef.current.add(from);
             await flushIce(from);
-            const answer = await FlickMacRtc?.createAnswer(from);
+            const answer = await FlixMacRtc?.createAnswer(from);
             const sdp = answer?.sdp;
             if (!sdp) return;
             send({
@@ -479,7 +479,7 @@ export const usePartyRtc = ({
         }
         if (payload.type === 'answer' && payload.sdp) {
           if (macRtcAvailable) {
-            await FlickMacRtc?.setRemote(from, 'answer', payload.sdp);
+            await FlixMacRtc?.setRemote(from, 'answer', payload.sdp);
             macRemoteReadyRef.current.add(from);
             await flushIce(from);
             return;
@@ -524,7 +524,7 @@ export const usePartyRtc = ({
         return;
       }
       if (macRtcAvailable) {
-        await FlickMacRtc?.join();
+        await FlixMacRtc?.join();
         setLocalStreamURL(MAC_LOCAL_STREAM);
         joinedRef.current = true;
         setJoined(true);
@@ -557,7 +557,7 @@ export const usePartyRtc = ({
       const next = !prev;
       mutedRef.current = next;
       if (macRtcAvailable) {
-        void FlickMacRtc?.setMuted(next).catch(() => {});
+        void FlixMacRtc?.setMuted(next).catch(() => {});
       } else {
         localRef.current?.getAudioTracks().forEach((track) => {
           track.enabled = !next;
@@ -572,7 +572,7 @@ export const usePartyRtc = ({
       const next = !prev;
       camOffRef.current = next;
       if (macRtcAvailable) {
-        void FlickMacRtc?.setCamOff(next).catch(() => {});
+        void FlixMacRtc?.setCamOff(next).catch(() => {});
       } else {
         localRef.current?.getVideoTracks().forEach((track) => {
           track.enabled = !next;
@@ -625,7 +625,7 @@ export const usePartyRtc = ({
         const name =
           roomRef.current?.members.find((m) => m.id === peerId)?.displayName ??
           'Guest';
-        void FlickMacRtc?.setPeerName(peerId, name).catch(() => {});
+        void FlixMacRtc?.setPeerName(peerId, name).catch(() => {});
         setRemotes((prev) => {
           if (prev.some((r) => r.id === peerId)) return prev;
           return [
