@@ -35,7 +35,7 @@ export const DisclaimerScreen = () => {
         <VStack space="lg" className="pb-10">
           <Section title="No hosted content">
             <Text className="text-muted-foreground">
-              Flick does not host, upload, or distribute any of the video
+              Flix does not host, upload, or distribute any of the video
               content shown in the app. The app is a client that indexes public
               metadata and points at external streaming servers configured by
               the user under Settings → Playback server.
@@ -44,7 +44,7 @@ export const DisclaimerScreen = () => {
 
           <Section title="Third-party servers">
             <Text className="text-muted-foreground">
-              Any streams played through Flick come from third-party servers
+              Any streams played through Flix come from third-party servers
               that are not owned, operated, or endorsed by us. The availability,
               legality, and quality of those streams is the sole responsibility
               of the operators of those servers.
@@ -60,11 +60,11 @@ export const DisclaimerScreen = () => {
             </Text>
           </Section>
 
-          <Section title="Personal use">
+          <Section title="Responsible use">
             <Text className="text-muted-foreground">
-              This app is intended for personal, non-commercial use only. You
-              are responsible for ensuring that your use of the app and the
-              content you stream complies with the laws of your jurisdiction.
+              You are responsible for ensuring that your use of Flix and any
+              content accessed through third-party services complies with the
+              laws and regulations that apply in your jurisdiction.
             </Text>
           </Section>
 
