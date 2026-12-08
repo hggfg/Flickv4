@@ -10,11 +10,11 @@
 #import <WebKit/WebKit.h>
 #import <UIKit/UIKit.h>
 
-static NSString *const kFlickMacRtcIce = @"macRtcIce";
-static NSString *const kFlickMacRtcTrack = @"macRtcTrack";
-static NSString *const kFlickMacRtcState = @"macRtcState";
+static NSString *const kFlixMacRtcIce = @"macRtcIce";
+static NSString *const kFlixMacRtcTrack = @"macRtcTrack";
+static NSString *const kFlixMacRtcState = @"macRtcState";
 
-static NSString *FlickMacRtcHTML(void) {
+static NSString *FlixMacRtcHTML(void) {
   return @"<!DOCTYPE html><html><head><meta charset='utf-8'>"
          @"<meta name='viewport' content='width=device-width,initial-scale=1'>"
          @"<style>"
@@ -124,7 +124,7 @@ static NSString *FlickMacRtcHTML(void) {
          @"    return true;"
          @"  }"
          @"};"
-         @"window.FlickMacRtc={"
+         @"window.FlixMacRtc={"
          @"  dispatch: async(msg)=>{"
          @"    try{"
          @"      const fn=api[msg.op];"
@@ -142,7 +142,7 @@ static NSString *FlickMacRtcHTML(void) {
 
 #pragma mark - Engine
 
-@interface FlickMacRtcEngine : NSObject <WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate>
+@interface FlixMacRtcEngine : NSObject <WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate>
 @property(nonatomic, strong) WKWebView *webView;
 @property(nonatomic, assign) BOOL ready;
 @property(nonatomic, strong) NSMutableArray<void (^)(void)> *readyWaiters;
@@ -156,13 +156,13 @@ static NSString *FlickMacRtcHTML(void) {
       rejecter:(RCTPromiseRejectBlock)reject;
 @end
 
-@implementation FlickMacRtcEngine
+@implementation FlixMacRtcEngine
 
 + (instancetype)shared {
-  static FlickMacRtcEngine *engine;
+  static FlixMacRtcEngine *engine;
   static dispatch_once_t once;
   dispatch_once(&once, ^{
-    engine = [[FlickMacRtcEngine alloc] init];
+    engine = [[FlixMacRtcEngine alloc] init];
   });
   return engine;
 }
@@ -178,7 +178,7 @@ static NSString *FlickMacRtcHTML(void) {
   return self;
 }
 
-static void FlickMacRtcEnableMedia(WKWebViewConfiguration *config) {
+static void FlixMacRtcEnableMedia(WKWebViewConfiguration *config) {
   // Catalyst WKWebView leaves getUserMedia / RTCPeerConnection off unless
   // these private preferences are enabled (Safari has them on by default).
   WKPreferences *prefs = config.preferences;
@@ -218,7 +218,7 @@ static void FlickMacRtcEnableMedia(WKWebViewConfiguration *config) {
   config.userContentController = controller;
   config.allowsInlineMediaPlayback = YES;
   config.mediaTypesRequiringUserActionForPlayback = WKAudiovisualMediaTypeNone;
-  FlickMacRtcEnableMedia(config);
+  FlixMacRtcEnableMedia(config);
   WKWebView *webView = [[WKWebView alloc] initWithFrame:CGRectZero configuration:config];
   webView.navigationDelegate = self;
   webView.UIDelegate = self;
@@ -228,7 +228,7 @@ static void FlickMacRtcEnableMedia(WKWebViewConfiguration *config) {
   webView.scrollView.scrollEnabled = NO;
   self.webView = webView;
   NSURL *base = [NSURL URLWithString:@"https://localhost/"];
-  [webView loadHTMLString:FlickMacRtcHTML() baseURL:base];
+  [webView loadHTMLString:FlixMacRtcHTML() baseURL:base];
 }
 
 - (void)whenReady:(void (^)(void))block {
@@ -296,7 +296,7 @@ static void FlickMacRtcEnableMedia(WKWebViewConfiguration *config) {
       return;
     }
     NSString *json = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
-    NSString *js = [NSString stringWithFormat:@"FlickMacRtc.dispatch(%@)", json];
+    NSString *js = [NSString stringWithFormat:@"FlixMacRtc.dispatch(%@)", json];
     [self.webView evaluateJavaScript:js
                    completionHandler:^(id result, NSError *error) {
                      if (!error) return;
@@ -342,11 +342,11 @@ static void FlickMacRtcEnableMedia(WKWebViewConfiguration *config) {
   RCTEventEmitter *emitter = self.emitter;
   if (!emitter) return;
   if ([type isEqualToString:@"ice"]) {
-    [emitter sendEventWithName:kFlickMacRtcIce body:body];
+    [emitter sendEventWithName:kFlixMacRtcIce body:body];
   } else if ([type isEqualToString:@"track"]) {
-    [emitter sendEventWithName:kFlickMacRtcTrack body:body];
+    [emitter sendEventWithName:kFlixMacRtcTrack body:body];
   } else if ([type isEqualToString:@"state"]) {
-    [emitter sendEventWithName:kFlickMacRtcState body:body];
+    [emitter sendEventWithName:kFlixMacRtcState body:body];
   }
 }
 
@@ -363,10 +363,10 @@ static void FlickMacRtcEnableMedia(WKWebViewConfiguration *config) {
 
 #pragma mark - Module
 
-@interface FlickMacRtc : RCTEventEmitter
+@interface FlixMacRtc : RCTEventEmitter
 @end
 
-@implementation FlickMacRtc
+@implementation FlixMacRtc
 
 RCT_EXPORT_MODULE();
 
@@ -376,21 +376,21 @@ RCT_EXPORT_MODULE();
 
 - (instancetype)init {
   if (self = [super init]) {
-    [FlickMacRtcEngine shared].emitter = self;
+    [FlixMacRtcEngine shared].emitter = self;
   }
   return self;
 }
 
 - (NSArray<NSString *> *)supportedEvents {
-  return @[ kFlickMacRtcIce, kFlickMacRtcTrack, kFlickMacRtcState ];
+  return @[ kFlixMacRtcIce, kFlixMacRtcTrack, kFlixMacRtcState ];
 }
 
 RCT_EXPORT_METHOD(join : (RCTPromiseResolveBlock)resolve rejecter : (RCTPromiseRejectBlock)reject) {
-  [[FlickMacRtcEngine shared] callOp:@"join" args:@[] resolver:resolve rejecter:reject];
+  [[FlixMacRtcEngine shared] callOp:@"join" args:@[] resolver:resolve rejecter:reject];
 }
 
 RCT_EXPORT_METHOD(leave : (RCTPromiseResolveBlock)resolve rejecter : (RCTPromiseRejectBlock)reject) {
-  [[FlickMacRtcEngine shared] callOp:@"leave" args:@[] resolver:resolve rejecter:reject];
+  [[FlixMacRtcEngine shared] callOp:@"leave" args:@[] resolver:resolve rejecter:reject];
 }
 
 RCT_EXPORT_METHOD(createOffer
@@ -398,7 +398,7 @@ RCT_EXPORT_METHOD(createOffer
                   : (BOOL)iceRestart resolver
                   : (RCTPromiseResolveBlock)resolve rejecter
                   : (RCTPromiseRejectBlock)reject) {
-  [[FlickMacRtcEngine shared] callOp:@"createOffer"
+  [[FlixMacRtcEngine shared] callOp:@"createOffer"
                                 args:@[ peerId ?: @"", @(iceRestart) ]
                             resolver:resolve
                             rejecter:reject];
@@ -410,7 +410,7 @@ RCT_EXPORT_METHOD(setRemote
                   : (NSString *)sdp resolver
                   : (RCTPromiseResolveBlock)resolve rejecter
                   : (RCTPromiseRejectBlock)reject) {
-  [[FlickMacRtcEngine shared] callOp:@"setRemote"
+  [[FlixMacRtcEngine shared] callOp:@"setRemote"
                                 args:@[ peerId ?: @"", type ?: @"", sdp ?: @"" ]
                             resolver:resolve
                             rejecter:reject];
@@ -420,7 +420,7 @@ RCT_EXPORT_METHOD(createAnswer
                   : (NSString *)peerId resolver
                   : (RCTPromiseResolveBlock)resolve rejecter
                   : (RCTPromiseRejectBlock)reject) {
-  [[FlickMacRtcEngine shared] callOp:@"createAnswer"
+  [[FlixMacRtcEngine shared] callOp:@"createAnswer"
                                 args:@[ peerId ?: @"" ]
                             resolver:resolve
                             rejecter:reject];
@@ -433,7 +433,7 @@ RCT_EXPORT_METHOD(addIce
                   : (id)sdpMLineIndex resolver
                   : (RCTPromiseResolveBlock)resolve rejecter
                   : (RCTPromiseRejectBlock)reject) {
-  [[FlickMacRtcEngine shared] callOp:@"addIce"
+  [[FlixMacRtcEngine shared] callOp:@"addIce"
                                 args:@[
                                   peerId ?: @"",
                                   candidate ?: @"",
@@ -448,7 +448,7 @@ RCT_EXPORT_METHOD(closePeer
                   : (NSString *)peerId resolver
                   : (RCTPromiseResolveBlock)resolve rejecter
                   : (RCTPromiseRejectBlock)reject) {
-  [[FlickMacRtcEngine shared] callOp:@"closePeer"
+  [[FlixMacRtcEngine shared] callOp:@"closePeer"
                                 args:@[ peerId ?: @"" ]
                             resolver:resolve
                             rejecter:reject];
@@ -458,14 +458,14 @@ RCT_EXPORT_METHOD(setMuted
                   : (BOOL)muted resolver
                   : (RCTPromiseResolveBlock)resolve rejecter
                   : (RCTPromiseRejectBlock)reject) {
-  [[FlickMacRtcEngine shared] callOp:@"setMuted" args:@[ @(muted) ] resolver:resolve rejecter:reject];
+  [[FlixMacRtcEngine shared] callOp:@"setMuted" args:@[ @(muted) ] resolver:resolve rejecter:reject];
 }
 
 RCT_EXPORT_METHOD(setCamOff
                   : (BOOL)camOff resolver
                   : (RCTPromiseResolveBlock)resolve rejecter
                   : (RCTPromiseRejectBlock)reject) {
-  [[FlickMacRtcEngine shared] callOp:@"setCamOff" args:@[ @(camOff) ] resolver:resolve rejecter:reject];
+  [[FlixMacRtcEngine shared] callOp:@"setCamOff" args:@[ @(camOff) ] resolver:resolve rejecter:reject];
 }
 
 RCT_EXPORT_METHOD(setPeerName
@@ -473,7 +473,7 @@ RCT_EXPORT_METHOD(setPeerName
                   : (NSString *)name resolver
                   : (RCTPromiseResolveBlock)resolve rejecter
                   : (RCTPromiseRejectBlock)reject) {
-  [[FlickMacRtcEngine shared] callOp:@"setPeerName"
+  [[FlixMacRtcEngine shared] callOp:@"setPeerName"
                                 args:@[ peerId ?: @"", name ?: @"Guest" ]
                             resolver:resolve
                             rejecter:reject];
@@ -483,34 +483,34 @@ RCT_EXPORT_METHOD(setPeerName
 
 #pragma mark - Grid view
 
-@interface FlickMacRtcView : UIView
+@interface FlixMacRtcView : UIView
 @end
 
-@implementation FlickMacRtcView
+@implementation FlixMacRtcView
 
 - (void)layoutSubviews {
   [super layoutSubviews];
-  [[FlickMacRtcEngine shared] attachToView:self];
+  [[FlixMacRtcEngine shared] attachToView:self];
 }
 
 - (void)didMoveToWindow {
   [super didMoveToWindow];
   if (self.window) {
-    [[FlickMacRtcEngine shared] attachToView:self];
+    [[FlixMacRtcEngine shared] attachToView:self];
   }
 }
 
 @end
 
-@interface FlickMacRtcViewManager : RCTViewManager
+@interface FlixMacRtcViewManager : RCTViewManager
 @end
 
-@implementation FlickMacRtcViewManager
+@implementation FlixMacRtcViewManager
 
-RCT_EXPORT_MODULE(FlickMacRtcView)
+RCT_EXPORT_MODULE(FlixMacRtcView)
 
 - (UIView *)view {
-  FlickMacRtcView *view = [[FlickMacRtcView alloc] init];
+  FlixMacRtcView *view = [[FlixMacRtcView alloc] init];
   view.backgroundColor = [UIColor clearColor];
   view.clipsToBounds = YES;
   return view;
