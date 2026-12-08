@@ -485,7 +485,7 @@ const DownloadRow = ({
           {job.serverName ? ` · ${job.serverName}` : ''} · {sizeLabel(job)}
           </Text>
           <Text size="xs" className="mt-0.5 text-muted-foreground">
-            {statusLabel(job)}
+            {statusLabel(job, t)}
           </Text>
 
           {job.status === 'downloading' || job.status === 'paused' ? (
