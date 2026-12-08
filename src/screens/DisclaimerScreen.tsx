@@ -12,7 +12,7 @@ import { ScrollView } from '@/components/ui/scroll-view';
 import { Focusable } from '@/src/components/Focusable';
 import { TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
 
-export const {t('disclaimer')}Screen = () => {
+export const DisclaimerScreen = () => {
   const { t, isRTL } = useAppLanguage();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
@@ -29,37 +29,37 @@ export const {t('disclaimer')}Screen = () => {
           <Icon as={ArrowLeft} size="xl" className="text-foreground" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
         </Focusable>
         <Heading size="xl" bold className="text-foreground">
-          Disclaimer
+          {t('disclaimer')}
         </Heading>
       </HStack>
 
       <ScrollView className="flex-1 px-4">
         <VStack space="lg" className="pb-10">
-          <Section title="{t('noHostedContent')}">
+          <Section title={t('noHostedContent')}>
             <Text className="text-muted-foreground">
               {t('hostedContentBody')}
             </Text>
           </Section>
 
-          <Section title="{t('thirdPartyServers')}">
+          <Section title={t('thirdPartyServers')}>
             <Text className="text-muted-foreground">
               {t('thirdPartyBody')}
             </Text>
           </Section>
 
-          <Section title="{t('copyright')}">
+          <Section title={t('copyright')}>
             <Text className="text-muted-foreground">
               {t('copyrightBody')}
             </Text>
           </Section>
 
-          <Section title="{t('responsibleUse')}">
+          <Section title={t('responsibleUse')}>
             <Text className="text-muted-foreground">
               {t('responsibleBody')}
             </Text>
           </Section>
 
-          <Section title="{t('noWarranty')}">
+          <Section title={t('noWarranty')}>
             <Text className="text-muted-foreground">
               {t('warrantyBody')}
             </Text>
