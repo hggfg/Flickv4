@@ -9,7 +9,7 @@ import {
   TOTAL_MS,
   WORD_REVEAL_MS,
   splashLogoSize,
-} from '@/src/components/splash/FlixSwoopLogo';
+} from '@/src/components/splash/FlickSwoopLogo';
 import loadingMessages from '@/src/constants/loadingMessages.json';
 import { useServers } from '@/src/hooks/useServers';
 import { useHomeData } from '@/src/hooks/useHomeData';
