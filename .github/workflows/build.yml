@@ -130,6 +130,10 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          # The action's default package list includes the obsolete 'tools' package.
+          # Install platform-tools explicitly; Gradle can resolve the required SDK platform/build-tools.
+          packages: platform-tools
 
       - name: Assemble release APK
         working-directory: android
