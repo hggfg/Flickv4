@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useMemo,
+  useEffect,
   useRef,
   useState,
   type ReactNode,
@@ -16,6 +17,7 @@ import {
 import { TMDBService } from '@/src/services/TMDBService';
 import type { MediaItem } from '@/src/types';
 import { getRegionName, useCatalogRegion } from '@/src/hooks/useCatalogRegion';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 
 export interface HomeRow {
   id: string;
@@ -69,6 +71,7 @@ const rowFromSpec = (spec: HomeRowSpec, data: MediaItem[]): HomeRow => ({
 
 export const HomeDataProvider = ({ children }: { children: ReactNode }) => {
   const { region } = useCatalogRegion();
+  const { language } = useAppLanguage();
   const feed = useMemo(
     () => buildHomeFeed(region, getRegionName(region)),
     [region],
@@ -164,6 +167,8 @@ export const HomeDataProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [loadWave1, loadWave2]);
 
+  const previousLanguageRef = useRef(language);
+
   const refresh = useCallback(() => {
     setRefreshing(true);
     wave1DoneRef.current = false;
@@ -183,6 +188,13 @@ export const HomeDataProvider = ({ children }: { children: ReactNode }) => {
       }
     })();
   }, [loadWave1, loadWave2]);
+
+  useEffect(() => {
+    if (previousLanguageRef.current !== language) {
+      previousLanguageRef.current = language;
+      refresh();
+    }
+  }, [language, refresh]);
 
   const value = useMemo(
     () => ({
