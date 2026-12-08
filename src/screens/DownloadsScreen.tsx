@@ -30,6 +30,7 @@ import { TMDBService } from '@/src/services/TMDBService';
 import { getTitle, type MediaItem } from '@/src/types';
 import type { RootStackParamList } from '@/src/navigation/types';
 import { TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
@@ -157,6 +158,7 @@ const summarizeEpisodes = (episodes: DownloadJob[]): string => {
 };
 
 export const DownloadsScreen = () => {
+  const { t } = useAppLanguage();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<Nav>();
   const { jobs, pause, resume, remove } = useDownloads();
@@ -198,14 +200,13 @@ export const DownloadsScreen = () => {
   return (
     <Box className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
       <Heading size="2xl" bold className="mb-4 mt-4 px-4 text-foreground">
-        Downloads
+        {t('downloads')}
       </Heading>
 
       {entries.length === 0 ? (
         <Center className="flex-1 px-8">
           <Text className="text-center text-muted-foreground">
-            No downloads yet. Tap Download on a movie or an episode to save it
-            here for offline playback.
+            {t('downloadsEmpty')}
           </Text>
         </Center>
       ) : (
@@ -237,13 +238,13 @@ export const DownloadsScreen = () => {
 
       <ConfirmDialog
         visible={pendingDelete != null}
-        title="Delete download?"
+        title={t('deleteDownload')}
         message={
           pendingDelete
             ? `Remove "${pendingDelete.title}" from your device? This frees up ${formatBytes(pendingDelete.bytesWritten)}.`
             : ''
         }
-        confirmLabel="Delete"
+        confirmLabel={t('delete')}
         destructive
         onConfirm={() => {
           if (pendingDelete) void remove(pendingDelete.id);
