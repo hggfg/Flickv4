@@ -178,7 +178,7 @@ export const SettingsScreen = () => {
           <SwitchRow
             icon={Bug}
             label="Debug video player"
-            hint="Show the stream-finder webpage, never time out, and play video directly in it instead of handing off to the built-in player, 3rd party players may have ads"
+            hint="Show the stream-finder page and keep it open for troubleshooting. Video plays in that page instead of the built-in player; third-party players may display ads."
             value={scraperDebugEnabled}
             onToggle={setScraperDebugEnabled}
           />
