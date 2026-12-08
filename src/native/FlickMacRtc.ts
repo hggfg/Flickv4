@@ -9,7 +9,7 @@ import { isMacCatalyst } from '@/src/utils/tv';
 
 type Sdp = { type?: string; sdp?: string };
 
-type FlickMacRtcNative = {
+type FlixMacRtcNative = {
   join: () => Promise<boolean>;
   leave: () => Promise<boolean>;
   createOffer: (peerId: string, iceRestart: boolean) => Promise<Sdp>;
@@ -29,16 +29,16 @@ type FlickMacRtcNative = {
   removeListeners: (count: number) => void;
 };
 
-const native = NativeModules.FlickMacRtc as FlickMacRtcNative | undefined;
+const native = NativeModules.FlixMacRtc as FlixMacRtcNative | undefined;
 
 export const macRtcAvailable = isMacCatalyst && native != null;
 
-export const FlickMacRtc = native;
+export const FlixMacRtc = native;
 
 export const macRtcEmitter = native ? new NativeEventEmitter(native) : null;
 
-export const FlickMacRtcView = (
+export const FlixMacRtcView = (
   isMacCatalyst
-    ? requireNativeComponent<ViewProps>('FlickMacRtcView')
+    ? requireNativeComponent<ViewProps>('FlixMacRtcView')
     : null
 ) as HostComponent<ViewProps> | null;
