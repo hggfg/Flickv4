@@ -103,7 +103,7 @@ jobs:
           echo "app_version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "android_version_code=${CODE}" >> "$GITHUB_OUTPUT"
           echo "create_release=${CREATE_RELEASE}" >> "$GITHUB_OUTPUT"
-          echo "Building Flick ${VERSION} (${CODE}), release=${CREATE_RELEASE}, previous_tag=${LATEST_TAG:-none}"
+          echo "Building Flix ${VERSION} (${CODE}), release=${CREATE_RELEASE}, previous_tag=${LATEST_TAG:-none}"
 
   android:
     name: Android APK
@@ -113,8 +113,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Flick
-        uses: ./.github/actions/setup-flick
+      - name: Setup Flix
+        uses: ./.github/actions/setup-flix
         with:
           app_version: ${{ needs.version.outputs.app_version }}
           android_version_code: ${{ needs.version.outputs.android_version_code }}
@@ -146,13 +146,13 @@ jobs:
       - name: Rename APK
         run: |
           cp android/app/build/outputs/apk/release/app-release.apk \
-            "Flick-${{ needs.version.outputs.app_version }}.apk"
+            "Flix-${{ needs.version.outputs.app_version }}.apk"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Flick-${{ needs.version.outputs.app_version }}-android
-          path: Flick-${{ needs.version.outputs.app_version }}.apk
+          name: Flix-${{ needs.version.outputs.app_version }}-android
+          path: Flix-${{ needs.version.outputs.app_version }}.apk
           if-no-files-found: error
 
   ios:
@@ -168,8 +168,8 @@ jobs:
         with:
           xcode-version: latest-stable
 
-      - name: Setup Flick
-        uses: ./.github/actions/setup-flick
+      - name: Setup Flix
+        uses: ./.github/actions/setup-flix
         with:
           app_version: ${{ needs.version.outputs.app_version }}
           android_version_code: ${{ needs.version.outputs.android_version_code }}
@@ -187,8 +187,8 @@ jobs:
           APP_VERSION: ${{ needs.version.outputs.app_version }}
           ANDROID_VERSION_CODE: ${{ needs.version.outputs.android_version_code }}
         run: |
-          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${APP_VERSION}" ios/Flick/Info.plist
-          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${ANDROID_VERSION_CODE}" ios/Flick/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${APP_VERSION}" ios/Flix/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${ANDROID_VERSION_CODE}" ios/Flix/Info.plist
 
       - name: Build unsigned Release app
         env:
@@ -196,8 +196,8 @@ jobs:
           ANDROID_VERSION_CODE: ${{ needs.version.outputs.android_version_code }}
         run: |
           xcodebuild \
-            -workspace ios/Flick.xcworkspace \
-            -scheme Flick \
+            -workspace ios/Flix.xcworkspace \
+            -scheme Flix \
             -configuration Release \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
@@ -213,17 +213,17 @@ jobs:
         env:
           APP_VERSION: ${{ needs.version.outputs.app_version }}
         run: |
-          APP="ios/build/DerivedData/Build/Products/Release-iphoneos/Flick.app"
+          APP="ios/build/DerivedData/Build/Products/Release-iphoneos/Flix.app"
           test -d "$APP"
           mkdir -p ios/build/Payload
           cp -R "$APP" ios/build/Payload/
-          (cd ios/build && zip -qry "Flick-${APP_VERSION}.ipa" Payload)
+          (cd ios/build && zip -qry "Flix-${APP_VERSION}.ipa" Payload)
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: Flick-${{ needs.version.outputs.app_version }}-ios
-          path: ios/build/Flick-${{ needs.version.outputs.app_version }}.ipa
+          name: Flix-${{ needs.version.outputs.app_version }}-ios
+          path: ios/build/Flix-${{ needs.version.outputs.app_version }}.ipa
           if-no-files-found: error
 
   release:
@@ -239,7 +239,7 @@ jobs:
       - name: Download build artifacts
         uses: actions/download-artifact@v4
         with:
-          pattern: Flick-${{ needs.version.outputs.app_version }}-*
+          pattern: Flix-${{ needs.version.outputs.app_version }}-*
           path: dist
           merge-multiple: true
 
@@ -251,8 +251,8 @@ jobs:
           set -euo pipefail
           ls -la dist
           gh release create "v${VERSION}" \
-            dist/Flick-"${VERSION}".apk \
-            dist/Flick-"${VERSION}".ipa \
-            --title "Flick ${VERSION}" \
+            dist/Flix-"${VERSION}".apk \
+            dist/Flix-"${VERSION}".ipa \
+            --title "Flix ${VERSION}" \
             --generate-notes \
             --target "${{ github.sha }}"
