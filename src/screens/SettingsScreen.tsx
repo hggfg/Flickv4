@@ -57,7 +57,7 @@ type Nav = NativeStackNavigationProp<RootStackParamList>;
 
 export const SettingsScreen = () => {
   const insets = useSafeAreaInsets();
-  const { language, setLanguage, t } = useAppLanguage();
+  const { language, isRTL, setLanguage, t } = useAppLanguage();
   const navigation = useNavigation<Nav>();
   const { activeServer } = useServers();
   const { entries: finishedMovies } = useFinishedMovies();
@@ -211,7 +211,7 @@ export const SettingsScreen = () => {
             onPress={() => undefined}
             style={{ width: '100%', maxWidth: 420, alignSelf: 'center', borderRadius: 18, padding: 20, backgroundColor: '#202020', borderWidth: 1, borderColor: '#3A3A3A' }}
           >
-            <View style={{ marginBottom: 16 }}>
+            <View style={{ marginBottom: 16, alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
               <Text size="xl" bold className="text-typography-white">{t('appLanguage')}</Text>
               <Text size="xs" className="mt-1" style={{ color: '#B8B8B8' }}>{t('languagePickerHint')}</Text>
             </View>
@@ -228,9 +228,9 @@ export const SettingsScreen = () => {
                     setLanguagePickerOpen(false);
                     void setLanguage(option.code);
                   }}
-                  style={{ minHeight: 54, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, marginBottom: 8, borderRadius: 12, borderWidth: 1, borderColor: selected ? '#E50914' : '#454545', backgroundColor: selected ? 'rgba(229,9,20,0.14)' : '#292929' }}
+                  style={{ minHeight: 54, flexDirection: isRTL ? 'row-reverse' : 'row', alignItems: 'center', paddingHorizontal: 12, marginBottom: 8, borderRadius: 12, borderWidth: 1, borderColor: selected ? '#E50914' : '#454545', backgroundColor: selected ? 'rgba(229,9,20,0.14)' : '#292929' }}
                 >
-                  <View style={{ width: 22, height: 22, borderRadius: 5, alignItems: 'center', justifyContent: 'center', marginRight: 12, borderWidth: 1.5, borderColor: selected ? '#FF5963' : '#A7A7A7', backgroundColor: selected ? '#E50914' : 'transparent' }}>
+                  <View style={{ width: 22, height: 22, borderRadius: 5, alignItems: 'center', justifyContent: 'center', marginRight: isRTL ? 0 : 12, marginLeft: isRTL ? 12 : 0, borderWidth: 1.5, borderColor: selected ? '#FF5963' : '#A7A7A7', backgroundColor: selected ? '#E50914' : 'transparent' }}>
                     {selected ? <Icon as={Check} size="xs" style={{ color: '#FFFFFF' }} /> : null}
                   </View>
                   <Text className="flex-1" style={{ color: selected ? '#FFFFFF' : '#E5E5E5', fontWeight: selected ? '700' : '500' }}>{option.label}</Text>
@@ -238,7 +238,7 @@ export const SettingsScreen = () => {
                 </Pressable>
               );
             })}
-            <Pressable onPress={() => setLanguagePickerOpen(false)} style={{ alignSelf: 'flex-end', paddingHorizontal: 12, paddingVertical: 10, marginTop: 2 }}>
+            <Pressable onPress={() => setLanguagePickerOpen(false)} style={{ alignSelf: isRTL ? 'flex-start' : 'flex-end', paddingHorizontal: 12, paddingVertical: 10, marginTop: 2 }}>
               <Text style={{ color: '#F0F0F0', fontWeight: '600' }}>{t('cancel')}</Text>
             </Pressable>
           </Pressable>
