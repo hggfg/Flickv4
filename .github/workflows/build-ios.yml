@@ -8,7 +8,7 @@ jobs:
       - name: Checkout 2.3.1 Release
         uses: actions/checkout@v4
         with:
-          repository: 'sheeshcake/Flickv4'
+          repository: 'sheeshcake/Flixv4'
           ref: '2.3.1'
 
       - name: Set up Node.js
@@ -58,7 +58,7 @@ jobs:
           cd ios
           rm -f Podfile.lock
           if ! grep -q "pod 'MMKV', '2.3.0'" Podfile; then
-            sed -i '' '/target '\''Flick'\'' do/a\
+            sed -i '' '/target '\''Flix'\'' do/a\
               pod '\''MMKV'\'', '\''2.3.0'\''\
               pod '\''MMKVCore'\'', '\''2.3.0'\''
             ' Podfile
@@ -68,11 +68,11 @@ jobs:
       - name: Build Xcode Archive
         run: |
           cd ios
-          xcodebuild -workspace Flick.xcworkspace \
-            -scheme Flick \
+          xcodebuild -workspace Flix.xcworkspace \
+            -scheme Flix \
             -configuration Release \
             -destination 'generic/platform=iOS' \
-            -archivePath build/Flick.xcarchive \
+            -archivePath build/Flix.xcarchive \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
@@ -85,11 +85,11 @@ jobs:
         run: |
           cd ios
           mkdir -p Payload
-          cp -r build/Flick.xcarchive/Products/Applications/*.app Payload/
-          zip -r Flickv4-2.3.1.ipa Payload
+          cp -r build/Flix.xcarchive/Products/Applications/*.app Payload/
+          zip -r Flixv4-2.3.1.ipa Payload
 
       - name: Upload IPA Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Flickv4-2.3.1-IPA
-          path: ios/Flickv4-2.3.1.ipa
+          name: Flixv4-2.3.1-IPA
+          path: ios/Flixv4-2.3.1.ipa
