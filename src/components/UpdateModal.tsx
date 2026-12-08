@@ -66,7 +66,7 @@ export const UpdateModal = ({
       setState(result.hasUpdate ? 'available' : 'up-to-date');
     } catch (err) {
       setErrorMessage(
-        err instanceof Error ? err.message : 'Failed to check for updates',
+        err instanceof Error ? err.message : 'Unable to check for updates.',
       );
       setState('error');
     }
@@ -115,7 +115,7 @@ export const UpdateModal = ({
       setState('downloaded');
     } catch (err) {
       setErrorMessage(
-        err instanceof Error ? err.message : 'Failed to open the installer.',
+        err instanceof Error ? err.message : 'Unable to open the installer.',
       );
       setState('error');
     }
@@ -148,7 +148,7 @@ export const UpdateModal = ({
       await runInstall(file);
     } catch (err) {
       setErrorMessage(
-        err instanceof Error ? err.message : 'Failed to download the update.',
+        err instanceof Error ? err.message : 'Unable to download the update.',
       );
       setState('error');
     }
@@ -178,7 +178,7 @@ export const UpdateModal = ({
           <Box className="h-[90vh] w-full max-w-md overflow-hidden rounded-2xl bg-card p-6">
             <HStack className="mb-4 items-center justify-between">
               <Heading size="lg" bold className="text-foreground">
-                App Update
+                Flix Update
               </Heading>
               <Focusable
                 onPress={onClose}
@@ -194,7 +194,7 @@ export const UpdateModal = ({
                 <VStack space="md" className="items-center py-8">
                   <Spinner size="large" color="#E50914" />
                   <Text className="text-foreground">
-                    Checking for updates…
+                    Checking for Flix updates…
                   </Text>
                   <Text size="xs" className="text-muted-foreground">
                     Current version: {updateService.getCurrentVersion()}
@@ -226,7 +226,7 @@ export const UpdateModal = ({
                   </VStack>
                   <ChangelogSection
                     title="Changelog"
-                    notes={info?.releaseNotes || 'No release notes available.'}
+                    notes={info?.releaseNotes || 'No release notes were provided for this version.'}
                   />
                 </VStack>
               )}
@@ -265,7 +265,7 @@ export const UpdateModal = ({
                     !
                   </Text>
                   <Heading size="md" className="text-foreground">
-                    Something went wrong
+                    The update could not be completed
                   </Heading>
                   <Text size="sm" className="text-center text-muted-foreground">
                     {errorMessage || 'Please try again in a moment.'}
@@ -428,7 +428,7 @@ const VersionSummary = ({
     <VStack className="rounded-lg bg-background/40 p-4">
       <HStack className="items-center justify-between">
         <Text size="sm" className="text-muted-foreground">
-          Current
+          Current version
         </Text>
         <Text className="font-semibold text-foreground">
           {info.currentVersion}
@@ -436,7 +436,7 @@ const VersionSummary = ({
       </HStack>
       <HStack className="mt-2 items-center justify-between">
         <Text size="sm" className="text-muted-foreground">
-          New
+          Latest version
         </Text>
         <Text className="font-semibold text-primary">
           {info.latestVersion}
