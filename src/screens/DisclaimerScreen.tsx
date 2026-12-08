@@ -1,5 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 import { ArrowLeft } from 'lucide-react-native';
 import { Box } from '@/components/ui/box';
 import { VStack } from '@/components/ui/vstack';
@@ -12,6 +13,7 @@ import { Focusable } from '@/src/components/Focusable';
 import { TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
 
 export const {t('disclaimer')}Screen = () => {
+  const { t, isRTL } = useAppLanguage();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
 
@@ -24,7 +26,7 @@ export const {t('disclaimer')}Screen = () => {
           className="rounded-full"
           focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
         >
-          <Icon as={ArrowLeft} size="xl" className="text-foreground" />
+          <Icon as={ArrowLeft} size="xl" className="text-foreground" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
         </Focusable>
         <Heading size="xl" bold className="text-foreground">
           Disclaimer
