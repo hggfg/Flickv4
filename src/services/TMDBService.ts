@@ -37,16 +37,10 @@ export class TMDBError extends Error {
 class TMDBServiceImpl {
   private readonly baseUrl = TMDB_CONFIG.BASE_URL;
   private readonly apiKey = TMDB_CONFIG.API_KEY;
-  private language: 'en' | 'ar' | 'fr' = 'en';
-
-  setLanguage(language: 'en' | 'ar' | 'fr') {
-    this.language = language;
-  }
 
   private async request<T>(path: string, params: QueryParams = {}): Promise<T> {
     const url = new URL(`${this.baseUrl}${path}`);
     url.searchParams.set('api_key', this.apiKey);
-    url.searchParams.set('language', this.language);
     for (const [key, value] of Object.entries(params)) {
       if (value !== undefined) url.searchParams.set(key, String(value));
     }

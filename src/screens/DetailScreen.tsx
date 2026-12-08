@@ -123,6 +123,8 @@ export const DetailScreen = ({
     certification,
     logoPath,
   } = useDetailData(item);
+  // Prefer TMDB's localized detail record over the item passed from the previous screen.
+  const displayItem = details ?? item;
   const { isInList, toggle } = useMyList();
   const { servers, activeServer } = useServers();
   const { enqueue, getJobFor, resume, remove, pause } = useDownloads();
@@ -257,7 +259,7 @@ export const DetailScreen = ({
   }) => {
     navigation.navigate('Player', {
       item,
-      title: opts?.label ?? getTitle(item),
+      title: opts?.label ?? getTitle(displayItem),
       season: opts?.season,
       episode: opts?.episode,
       subtitle:
@@ -270,7 +272,7 @@ export const DetailScreen = ({
   const onShare = async () => {
     try {
       await Share.share({
-        message: `Watch ${getTitle(item)} on Flick`,
+        message: `Watch ${getTitle(displayItem)} on Flick`,
       });
     } catch {
       // ignored
@@ -354,7 +356,7 @@ export const DetailScreen = ({
             mediaType: movie ? 'movie' : 'tv',
             season: target.season,
             episode: target.episode,
-            title: getTitle(item),
+            title: getTitle(displayItem),
             year: year ? String(year) : undefined,
             imdbId,
           });
@@ -399,7 +401,7 @@ export const DetailScreen = ({
           type: movie ? 'movie' : 'tv',
           season: target.season,
           episode: target.episode,
-          title: getTitle(item),
+          title: getTitle(displayItem),
           imdbId,
         });
         const headers = playbackHeadersFor(server);
@@ -549,7 +551,7 @@ export const DetailScreen = ({
   );
 
   const onDownloadMovie = useCallback(() => {
-    void beginDownload({ title: getTitle(item) });
+    void beginDownload({ title: getTitle(displayItem) });
   }, [beginDownload, item]);
 
   // Movie download state: a single active job per movie (keyed on qualityHeight
@@ -577,7 +579,7 @@ export const DetailScreen = ({
     if (!movieJob) return;
     navigation.navigate('Player', {
       item,
-      title: getTitle(item),
+      title: getTitle(displayItem),
       localSourceId: movieJob.id,
     });
   }, [movieJob, item, navigation]);
@@ -586,7 +588,7 @@ export const DetailScreen = ({
     if (!movieJob) return;
     Alert.alert(
       'Delete download?',
-      `Remove the local copy of ${getTitle(item)}?`,
+      `Remove the local copy of ${getTitle(displayItem)}?`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -631,7 +633,7 @@ export const DetailScreen = ({
       void beginDownload({
         season: ep.season_number,
         episode: ep.episode_number,
-        title: `${getTitle(item)} — S${ep.season_number} E${ep.episode_number}`,
+        title: `${getTitle(displayItem)} — S${ep.season_number} E${ep.episode_number}`,
       });
     },
     [beginDownload, getJobFor, item, resume, remove],
@@ -865,7 +867,7 @@ export const DetailScreen = ({
               ? {
                   season: selectedSeason,
                   episode: firstEpisode.episode_number,
-                  label: `${getTitle(item)} — ${firstEpisode.name}`,
+                  label: `${getTitle(displayItem)} — ${firstEpisode.name}`,
                 }
               : undefined,
           );
@@ -928,14 +930,14 @@ export const DetailScreen = ({
           {logoUrl ? (
             <Image
               source={{ uri: logoUrl }}
-              alt={getTitle(item)}
+              alt={getTitle(displayItem)}
               resizeMode="contain"
               className="h-20 w-50"
               style={{ width: '80%', alignSelf: 'flex-start' }}
             />
           ) : (
             <Heading size="3xl" bold className="text-foreground">
-              {getTitle(item)}
+              {getTitle(displayItem)}
             </Heading>
           )}
 
@@ -988,7 +990,7 @@ export const DetailScreen = ({
                     ? {
                         season: selectedSeason,
                         episode: firstEpisode.episode_number,
-                        label: `${getTitle(item)} — ${firstEpisode.name}`,
+                        label: `${getTitle(displayItem)} — ${firstEpisode.name}`,
                       }
                     : undefined,
                 )
@@ -1012,7 +1014,7 @@ export const DetailScreen = ({
             />
           )}
 
-          <Text className="text-foreground">{item.overview}</Text>
+          <Text className="text-foreground">{displayItem.overview}</Text>
 
           {!!starring && (
             <Text size="sm" className="text-muted-foreground">
@@ -1109,7 +1111,7 @@ export const DetailScreen = ({
                 play({
                   season: ep.season_number,
                   episode: ep.episode_number,
-                  label: `${getTitle(item)} — ${ep.name}`,
+                  label: `${getTitle(displayItem)} — ${ep.name}`,
                 })
               }
               onDownloadEpisode={onDownloadEpisode}
@@ -1185,7 +1187,7 @@ export const DetailScreen = ({
             {logoUrl ? (
               <Image
                 source={{ uri: logoUrl }}
-                alt={getTitle(item)}
+                alt={getTitle(displayItem)}
                 resizeMode="contain"
                 className="h-8 w-32"
               />
@@ -1196,7 +1198,7 @@ export const DetailScreen = ({
                 numberOfLines={1}
                 className="text-foreground"
               >
-                {getTitle(item)}
+                {getTitle(displayItem)}
               </Text>
             )}
           </AnimatedBox>
@@ -1255,7 +1257,7 @@ export const DetailScreen = ({
               ? {
                   season: selectedSeason,
                   episode: firstEpisode.episode_number,
-                  label: `${getTitle(item)} — ${firstEpisode.name}`,
+                  label: `${getTitle(displayItem)} — ${firstEpisode.name}`,
                 }
               : undefined,
           );
