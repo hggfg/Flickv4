@@ -65,7 +65,7 @@ Everyone plays the **same title on their own device**. The room only shares **pl
 
 - **In Flix:** Settings → **Join watch party**. Pick a live public room or enter the host’s code (and password if they set one).
 - **Web:** Scan the host’s QR, or open the companion link they shared. The page can also hand you back into Flix via `flix://party/CODE`.
-- **Deep link:** Opening `flix://party/CODE` (or `com.wfrdee.flix://party/CODE`) jumps straight to join.
+- **Deep link:** Opening `flix://party/CODE` (or `com.flix.app://party/CODE`) jumps straight to join.
 
 Set **Watch party name** in Settings — that’s what shows in chat, reactions, and the member list.
 
