@@ -5,6 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { AppNavigator } from '@/src/navigation/AppNavigator';
+import { AppLanguageProvider, useAppLanguage } from '@/src/hooks/useAppLanguage';
 import { SubtitleSettingsProvider } from '@/src/hooks/useSubtitleSettings';
 import { ContinueWatchingProvider } from '@/src/hooks/useContinueWatching';
 import { FinishedMoviesProvider } from '@/src/hooks/useFinishedMovies';
@@ -24,7 +25,8 @@ import { lockPortrait } from '@/src/utils/orientation';
 import { bootstrapDownloadPermissions } from '@/src/utils/downloadPermissions';
 import '@/global.css';
 
-export default function App() {
+const AppContent = () => {
+  const { isRTL } = useAppLanguage();
   useEffect(() => {
     lockPortrait();
     // Ask for notification permission once, on the very first launch, so
@@ -35,7 +37,7 @@ export default function App() {
   }, []);
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
+    <GestureHandlerRootView style={{ flex: 1, direction: isRTL ? 'rtl' : 'ltr' }}>
       <SafeAreaProvider>
         <GluestackUIProvider mode="dark">
           <ServersProvider>
@@ -72,4 +74,8 @@ export default function App() {
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
+};
+
+export default function App() {
+  return <AppLanguageProvider><AppContent /></AppLanguageProvider>;
 }

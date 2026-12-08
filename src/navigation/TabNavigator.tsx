@@ -16,6 +16,7 @@ import { SettingsScreen } from '@/src/screens/SettingsScreen';
 import { DownloadsScreen } from '@/src/screens/DownloadsScreen';
 import { LiveTvScreen } from '@/src/screens/LiveTvScreen';
 import { LIVE_TV_CONFIG } from '@/src/config/env';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 
 export type MainTabParamList = {
   Home: undefined;
@@ -28,6 +29,7 @@ export type MainTabParamList = {
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 export const TabNavigator = () => {
+  const { t } = useAppLanguage();
   return (
     <Tab.Navigator
       tabBar={(props) => (
@@ -51,6 +53,7 @@ export const TabNavigator = () => {
         name="Home"
         component={HomeScreen}
         options={{
+          title: t('home'),
           tabBarIcon: ({ color, size }) => <HomeIcon color={color} size={size} />,
         }}
       />
@@ -58,6 +61,7 @@ export const TabNavigator = () => {
         name="Search"
         component={SearchScreen}
         options={{
+          title: t('search'),
           tabBarIcon: ({ color, size }) => (
             <SearchIcon color={color} size={size} />
           ),
@@ -68,6 +72,7 @@ export const TabNavigator = () => {
           name="Live"
           component={LiveTvScreen}
           options={{
+            title: t('live'),
             tabBarIcon: ({ color, size }) => (
               <LiveIcon color={color} size={size} />
             ),
@@ -78,6 +83,7 @@ export const TabNavigator = () => {
         name="Downloads"
         component={DownloadsScreen}
         options={{
+          title: t('downloads'),
           tabBarIcon: ({ color, size }) => (
             <DownloadIcon color={color} size={size} />
           ),
@@ -87,6 +93,7 @@ export const TabNavigator = () => {
         name="Settings"
         component={SettingsScreen}
         options={{
+          title: t('settings'),
           tabBarIcon: ({ color, size }) => (
             <SettingsIcon color={color} size={size} />
           ),

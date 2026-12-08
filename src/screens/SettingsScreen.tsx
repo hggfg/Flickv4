@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Alert } from 'react-native';
+import { Languages } from 'lucide-react-native';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 import {
   Bug,
   ChevronRight,
@@ -54,6 +57,7 @@ type Nav = NativeStackNavigationProp<RootStackParamList>;
 
 export const SettingsScreen = () => {
   const insets = useSafeAreaInsets();
+  const { language, setLanguage, t } = useAppLanguage();
   const navigation = useNavigation<Nav>();
   const { activeServer } = useServers();
   const { entries: finishedMovies } = useFinishedMovies();
@@ -80,7 +84,7 @@ export const SettingsScreen = () => {
   return (
     <Box className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
       <Heading size="2xl" bold className="mb-6 mt-4 px-4 text-foreground">
-        Settings
+        {t('settings')}
       </Heading>
 
       <ScrollView
@@ -89,9 +93,20 @@ export const SettingsScreen = () => {
       >
         <VStack space="sm" className="px-4">
           <MenuRow
+            icon={Languages}
+            label={t('appLanguage')}
+            value={language === 'ar' ? t('arabic') : language === 'fr' ? t('french') : t('english')}
+            onPress={() => Alert.alert(t('appLanguage'), undefined, [
+              { text: t('english'), onPress: () => void setLanguage('en') },
+              { text: t('arabic'), onPress: () => void setLanguage('ar') },
+              { text: t('french'), onPress: () => void setLanguage('fr') },
+              { text: t('cancel'), style: 'cancel' },
+            ])}
+          />
+          <MenuRow
             icon={Users}
-            label="Join watch party"
-            value="Live rooms or a code"
+            label={t('joinParty')}
+            value={t('partyHint')}
             onPress={() => navigation.navigate('JoinParty', {})}
           />
           <HStack className="items-center rounded-lg bg-card px-4 py-4">
@@ -102,7 +117,7 @@ export const SettingsScreen = () => {
                 <InputField
                   value={nameDraft}
                   onChangeText={setNameDraft}
-                  placeholder="Shown in chat and reactions"
+                  placeholder={t('partyNameHint')}
                   maxLength={PARTY_DISPLAY_NAME_MAX}
                   autoCorrect={false}
                   onBlur={() => {
@@ -117,68 +132,68 @@ export const SettingsScreen = () => {
           </HStack>
           <MenuRow
             icon={ServerIcon}
-            label="Playback server"
+            label={t('playbackServer')}
             value={activeServer.name}
             onPress={() => navigation.navigate('ServerSettings')}
           />
           <MenuRow
             icon={Globe}
-            label="Catalog region"
+            label={t('catalogRegion')}
             value={regionName}
             onPress={() => navigation.navigate('RegionSettings')}
           />
           <MenuRow
             icon={MonitorPlay}
-            label="Video quality"
-            value={`Preferred: ${videoQualityLabel}`}
+            label={t('videoQuality')}
+            value={`${t('preferred')}: ${videoQualityLabel}`}
             onPress={() => navigation.navigate('VideoQualitySettings')}
           />
           <MenuRow
             icon={Ratio}
-            label="Video aspect"
+            label={t('videoAspect')}
             value={videoAspectLabel}
             onPress={() => navigation.navigate('VideoAspectSettings')}
           />
           <MenuRow
             icon={Captions}
-            label="Subtitles"
-            value={`Default: ${subtitleLangLabel}`}
+            label={t('subtitles')}
+            value={`${t('default')}: ${subtitleLangLabel}`}
             onPress={() => navigation.navigate('SubtitleSettings')}
           />
           <MenuRow
             icon={Gauge}
-            label="Buffering"
+            label={t('buffering')}
             value={`${effectiveForwardBufferSeconds}s${forwardBufferSeconds == null ? ' · Auto' : ''} · ${formatMemoryGb(deviceTotalMemory)} RAM`}
             onPress={() => navigation.navigate('PlaybackPerformance')}
           />
           <MenuRow
             icon={CheckCircle2}
-            label="Finished movies"
-            value={`${finishedMovies.length} completed`}
+            label={t('finishedMovies')}
+            value={`${finishedMovies.length} ${t('completed')}`}
             onPress={() => navigation.navigate('FinishedMovies')}
           />
           <MenuRow
             icon={Download}
-            label="Check for updates"
-            value={`Current version: v${updateService.getCurrentVersion()}`}
+            label={t('checkUpdates')}
+            value={`${t('currentVersion')}: v${updateService.getCurrentVersion()}`}
             onPress={() => setUpdaterOpen(true)}
           />
           <MenuRow
             icon={Info}
-            label="Disclaimer"
-            value="About content sources & third-party servers"
+            label={t('disclaimer')}
+            value={t('disclaimerHint')}
             onPress={() => navigation.navigate('Disclaimer')}
           />
           <MenuRow
             icon={Heart}
-            label="Credits"
-            value="Attributions for TMDB, Wyzie & more"
+            label={t('credits')}
+            value={t('creditsHint')}
             onPress={() => navigation.navigate('Credits')}
           />
           <SwitchRow
             icon={Bug}
-            label="Debug video player"
-            hint="Show the stream-finder page and keep it open for troubleshooting. Video plays in that page instead of the built-in player; third-party players may display ads."
+            label={t('debugPlayer')}
+            hint={t('debugHint')}
             value={scraperDebugEnabled}
             onToggle={setScraperDebugEnabled}
           />

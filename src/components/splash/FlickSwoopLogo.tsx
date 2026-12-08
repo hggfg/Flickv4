@@ -56,7 +56,7 @@ export const FlixSwoopLogo = memo(function FlixSwoopLogo({ onDrawEnd }: FlixSwoo
     <Animated.View accessible accessibilityLabel="Flix" pointerEvents="none" style={[{ width, height }, animatedStyle]}>
       <Svg width={width} height={height} viewBox={`0 0 ${LOGO_VB_W} ${LOGO_VB_H}`}>
         {PATHS.map((d) => <Path key={d.slice(0, 24)} d={d} fill={FILL} />)}
-        <Path d="M 1000 80 L 1530 710 M 1530 80 L 1000 710" stroke={FILL} strokeWidth={142} strokeLinecap="square" fill="none" />
+        <Path d="M 1060 100 L 1450 690 M 1450 100 L 1060 690" stroke={FILL} strokeWidth={112} strokeLinecap="square" fill="none" />
       </Svg>
     </Animated.View>
   );
