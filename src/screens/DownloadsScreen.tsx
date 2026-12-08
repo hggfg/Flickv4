@@ -352,6 +352,7 @@ const EpisodeRow = ({
   onDelete: () => void;
   onPlay: () => void;
 }) => {
+  const { t } = useAppLanguage();
   const progress =
     job.totalSegments > 0
       ? (job.completedSegments / job.totalSegments) * 100
@@ -446,6 +447,7 @@ const DownloadRow = ({
   onDelete: () => void;
   onPlay: () => void;
 }) => {
+  const { t } = useAppLanguage();
   const poster = TMDBService.getImageUrl(job.item.poster_path, 'w300');
   const progress =
     job.totalSegments > 0
