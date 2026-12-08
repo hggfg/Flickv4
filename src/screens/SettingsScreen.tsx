@@ -108,7 +108,7 @@ export const SettingsScreen = () => {
           <HStack className="items-center rounded-lg bg-card px-4 py-4">
             <Icon as={User} className="text-foreground" />
             <VStack className="ml-3 flex-1">
-              <Text className="text-foreground">Watch party name</Text>
+              <Text className="text-foreground">{t('partyName')}</Text>
               <Input className="mt-2">
                 <InputField
                   value={nameDraft}
@@ -263,15 +263,17 @@ const MenuRow = ({
   label: string;
   value?: string;
   onPress: () => void;
-}) => (
+}) => {
+  const { isRTL } = useAppLanguage();
+  return (
   <Focusable
     onPress={onPress}
     className="rounded-lg"
     focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
   >
-    <HStack className="items-center rounded-lg bg-card px-4 py-4">
+    <HStack className="items-center rounded-lg bg-card px-4 py-4" style={{ flexDirection: isRTL ? "row-reverse" : "row" }}>
       <Icon as={icon} className="text-foreground" />
-      <VStack className="ml-3 flex-1">
+      <VStack style={{ flex: 1, marginLeft: isRTL ? 0 : 12, marginRight: isRTL ? 12 : 0 }}>
         <Text className="text-foreground">{label}</Text>
         {value ? (
           <Text size="xs" className="text-muted-foreground">
@@ -279,10 +281,11 @@ const MenuRow = ({
           </Text>
         ) : null}
       </VStack>
-      <Icon as={ChevronRight} className="text-muted-foreground" />
+      <Icon as={ChevronRight} className="text-muted-foreground" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
     </HStack>
   </Focusable>
-);
+  );
+};
 
 const SwitchRow = ({
   icon,
@@ -296,15 +299,17 @@ const SwitchRow = ({
   hint?: string;
   value: boolean;
   onToggle: (next: boolean) => void;
-}) => (
+}) => {
+  const { isRTL } = useAppLanguage();
+  return (
   <Focusable
     onPress={() => onToggle(!value)}
     className="rounded-lg"
     focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
   >
-    <HStack className="items-center rounded-lg bg-card px-4 py-4">
+    <HStack className="items-center rounded-lg bg-card px-4 py-4" style={{ flexDirection: isRTL ? "row-reverse" : "row" }}>
       <Icon as={icon} className="text-foreground" />
-      <VStack className="ml-3 flex-1">
+      <VStack style={{ flex: 1, marginLeft: isRTL ? 0 : 12, marginRight: isRTL ? 12 : 0 }}>
         <Text className="text-foreground">{label}</Text>
         {hint ? (
           <Text size="xs" className="text-muted-foreground">
@@ -325,4 +330,5 @@ const SwitchRow = ({
       </Box>
     </HStack>
   </Focusable>
-);
+  );
+};
