@@ -55,7 +55,7 @@ export const DisclaimerScreen = () => {
             <Text className="text-muted-foreground">
               If you are a rights holder and believe your content is being
               streamed unlawfully through a third-party server, please contact
-              that server&apos;s operator directly. Flick does not have the
+              that server&apos;s operator directly. Flix does not have the
               ability to remove content from external servers.
             </Text>
           </Section>
