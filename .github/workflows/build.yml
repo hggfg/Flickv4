@@ -187,8 +187,8 @@ jobs:
           APP_VERSION: ${{ needs.version.outputs.app_version }}
           ANDROID_VERSION_CODE: ${{ needs.version.outputs.android_version_code }}
         run: |
-          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${APP_VERSION}" ios/Flix/Info.plist
-          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${ANDROID_VERSION_CODE}" ios/Flix/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${APP_VERSION}" ios/Flick/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${ANDROID_VERSION_CODE}" ios/Flick/Info.plist
 
       - name: Build unsigned Release app
         env:
@@ -196,8 +196,8 @@ jobs:
           ANDROID_VERSION_CODE: ${{ needs.version.outputs.android_version_code }}
         run: |
           xcodebuild \
-            -workspace ios/Flix.xcworkspace \
-            -scheme Flix \
+            -workspace ios/Flick.xcworkspace \
+            -scheme Flick \
             -configuration Release \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
@@ -213,7 +213,7 @@ jobs:
         env:
           APP_VERSION: ${{ needs.version.outputs.app_version }}
         run: |
-          APP="ios/build/DerivedData/Build/Products/Release-iphoneos/Flix.app"
+          APP="ios/build/DerivedData/Build/Products/Release-iphoneos/Flick.app"
           test -d "$APP"
           mkdir -p ios/build/Payload
           cp -R "$APP" ios/build/Payload/
