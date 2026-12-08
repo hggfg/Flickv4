@@ -3,6 +3,7 @@ import React from 'react';
 import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
 import { Platform, Text as RNText } from 'react-native';
 import { textStyle } from './styles';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 
 type ITextProps = React.ComponentProps<typeof RNText> &
   VariantProps<typeof textStyle>;
@@ -24,9 +25,10 @@ const Text = React.forwardRef<React.ComponentRef<typeof RNText>, ITextProps>(
     },
     ref
   ) {
+    const { isRTL } = useAppLanguage();
     return (
       <RNText
-        style={[{ fontFamily: Platform.select({ android: 'sans-serif', ios: 'System' }) }, style]}
+        style={[{ fontFamily: Platform.select({ android: 'sans-serif', ios: 'System' }), writingDirection: isRTL ? 'rtl' : 'ltr' }, style]}
         className={textStyle({
           isTruncated: isTruncated as boolean,
           bold: bold as boolean,
