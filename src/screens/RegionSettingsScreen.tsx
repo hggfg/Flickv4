@@ -73,12 +73,13 @@ export const RegionSettingsScreen = () => {
             <InputIcon as={SearchIcon} />
           </InputSlot>
           <InputField
-            placeholder="{t('searchCountries')}"
+            placeholder={t('searchCountries')}
             value={query}
             onChangeText={setQuery}
             autoCorrect={false}
             autoCapitalize="none"
             className="text-foreground"
+            style={{ textAlign: isRTL ? 'right' : 'left' }}
           />
         </Input>
 
