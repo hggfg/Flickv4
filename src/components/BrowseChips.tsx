@@ -7,6 +7,7 @@ import { Text } from '@/components/ui/text';
 import { Focusable } from '@/src/components/Focusable';
 import { buildBrowseChips } from '@/src/config/homeFeed';
 import { getRegionName, useCatalogRegion } from '@/src/hooks/useCatalogRegion';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 import type { CategoryQuery } from '@/src/services/categories';
 import type { DeviceKind } from '@/src/utils/responsive';
 import { getHorizontalPadding } from '@/src/utils/responsive';
@@ -25,7 +26,13 @@ export const BrowseChips = ({
 }: BrowseChipsProps) => {
   const padding = getHorizontalPadding(deviceKind);
   const { region } = useCatalogRegion();
+  const { t } = useAppLanguage();
   const chips = buildBrowseChips(region);
+  const localizedLabels: Record<string, string> = {
+    'Top 10 Movies': t('top10Movies'), 'Top 10 TV': t('top10TV'),
+    Worldwide: t('worldwide'), Netflix: t('netflix'), Action: t('action'),
+    Horror: t('horror'), Animation: t('animation'), Drama: t('drama'), Crime: t('crime'),
+  };
 
   return (
     <Box className="mb-4">
@@ -51,18 +58,21 @@ export const BrowseChips = ({
             </Text>
           </HStack>
         </Focusable>
-        {chips.map((chip) => (
+        {chips.map((chip) => {
+          const label = localizedLabels[chip.label] ?? chip.label;
+          return (
           <Focusable
             key={chip.label}
-            onPress={() => onSelect(chip.label, chip.query)}
+            onPress={() => onSelect(label, chip.query)}
             className="rounded-full border border-border bg-card px-4 py-2"
             focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
           >
             <Text size="sm" className="text-foreground">
-              {chip.label}
+              {label}
             </Text>
           </Focusable>
-        ))}
+          );
+        })}
       </ScrollView>
     </Box>
   );

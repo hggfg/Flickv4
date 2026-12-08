@@ -19,13 +19,14 @@ const Text = React.forwardRef<React.ComponentRef<typeof RNText>, ITextProps>(
       sub,
       italic,
       highlight,
+      style,
       ...props
     },
     ref
   ) {
     return (
       <RNText
-        style={[{ fontFamily: Platform.select({ android: 'sans-serif', ios: 'System' }) }, props.style]}
+        style={[{ fontFamily: Platform.select({ android: 'sans-serif', ios: 'System' }) }, style]}
         className={textStyle({
           isTruncated: isTruncated as boolean,
           bold: bold as boolean,
