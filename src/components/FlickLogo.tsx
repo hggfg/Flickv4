@@ -13,17 +13,17 @@ const PATHS = [
   'M1390.93 0.5V301.35L1548.99 0.767578L1549.13 0.5H1675.21L1674.79 1.24609L1526.12 264.474L1702.97 774.836L1703.25 775.643L1702.41 775.492L1562.91 750.492L1562.62 750.44L1562.53 750.165L1440.3 399.927L1390.93 490.052V726.594L1390.34 726.493L1265.42 704.993L1265 704.921V0.5H1390.93Z',
 ];
 
-interface FlickLogoProps {
+interface FlixLogoProps {
   width: number;
   height: number;
 }
 
-export const FlickLogo = ({ width, height }: FlickLogoProps) => (
+export const FlixLogo = ({ width, height }: FlixLogoProps) => (
   <Svg
     width={width}
     height={height}
     viewBox={`0 0 ${FLICK_LOGO_VB_W} ${FLICK_LOGO_VB_H}`}
-    accessibilityLabel="Flick"
+    accessibilityLabel="Flix"
   >
     {PATHS.map((d) => (
       <Path key={d.slice(0, 24)} d={d} fill={FILL} />
