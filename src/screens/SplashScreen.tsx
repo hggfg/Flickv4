@@ -5,11 +5,11 @@ import { Text } from '@/components/ui/text';
 import { VStack } from '@/components/ui/vstack';
 import { UpdateModal } from '@/src/components/UpdateModal';
 import {
-  FlickSwoopLogo,
+  FlixSwoopLogo,
   TOTAL_MS,
   WORD_REVEAL_MS,
   splashLogoSize,
-} from '@/src/components/splash/FlickSwoopLogo';
+} from '@/src/components/splash/FlixSwoopLogo';
 import loadingMessages from '@/src/constants/loadingMessages.json';
 import { useServers } from '@/src/hooks/useServers';
 import { useHomeData } from '@/src/hooks/useHomeData';
@@ -177,7 +177,7 @@ export const SplashScreen = ({ navigation }: RootStackScreenProps<'Splash'>) => 
         className="absolute inset-0 items-center justify-center overflow-visible"
         pointerEvents="none"
       >
-        <FlickSwoopLogo onDrawEnd={onIdentDrawEnd} />
+        <FlixSwoopLogo onDrawEnd={onIdentDrawEnd} />
       </Box>
 
       <VStack
