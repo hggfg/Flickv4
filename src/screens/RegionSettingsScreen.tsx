@@ -49,7 +49,7 @@ export const RegionSettingsScreen = () => {
 
   return (
     <Box className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-      <HStack space="md" className="items-center px-4 py-3">
+      <HStack space="md" className="items-center px-4 py-3" style={{ flexDirection: isRTL ? "row-reverse" : "row" }}>
         <Focusable
           onPress={() => navigation.goBack()}
           hitSlop={12}
