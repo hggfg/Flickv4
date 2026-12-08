@@ -11,7 +11,7 @@
     "ios": {
       "supportsTablet": true,
       "icon": "./assets/applogo/ic_launcher.png",
-      "bundleIdentifier": "com.wfrdee.flick",
+      "bundleIdentifier": "com.flix.app",
       "infoPlist": {
         "NSCameraUsageDescription": "Flix uses the camera so you can join a watch-party video call.",
         "NSMicrophoneUsageDescription": "Flix uses the microphone so you can join a watch-party video call.",
