@@ -20,42 +20,43 @@ import { TMDBService } from '@/src/services/TMDBService';
 import { getTitle } from '@/src/types';
 import { TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
 import type { RootStackParamList } from '@/src/navigation/types';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
-const formatFinishedAt = (timestamp: number) =>
-  new Date(timestamp).toLocaleDateString(undefined, {
+const formatFinishedAt = (timestamp: number, language: 'en' | 'ar' | 'fr') =>
+  new Date(timestamp).toLocaleDateString(language === 'ar' ? 'ar' : language === 'fr' ? 'fr-FR' : 'en-US', {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
   });
 
 export const FinishedMoviesScreen = () => {
+  const { t, isRTL, language } = useAppLanguage();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<Nav>();
   const { entries, remove } = useFinishedMovies();
 
   return (
     <Box className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-      <HStack space="md" className="items-center px-4 py-3">
+      <HStack space="md" className="items-center px-4 py-3" style={{ flexDirection: isRTL ? "row-reverse" : "row" }}>
         <Focusable
           onPress={() => navigation.goBack()}
           hitSlop={12}
           className="rounded-full"
           focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
         >
-          <Icon as={ArrowLeft} size="xl" className="text-foreground" />
+          <Icon as={ArrowLeft} size="xl" className="text-foreground" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
         </Focusable>
         <Heading size="xl" bold className="flex-1 text-foreground">
-          Finished Movies
+          {t('finishedMoviesTitle')}
         </Heading>
       </HStack>
 
       {entries.length === 0 ? (
         <Center className="flex-1 px-8">
           <Text className="text-center text-muted-foreground">
-            No finished movies yet. Movies you watch all the way through
-            will show up here.
+            {t('noFinishedMovies')}
           </Text>
         </Center>
       ) : (
@@ -80,6 +81,9 @@ export const FinishedMoviesScreen = () => {
                 })
               }
               onDelete={() => remove(entry.item)}
+              t={t}
+              isRTL={isRTL}
+              language={language}
             />
           )}
         />
@@ -93,18 +97,24 @@ const FinishedMovieRow = ({
   onPress,
   onPlay,
   onDelete,
+  t,
+  isRTL,
+  language,
 }: {
   entry: FinishedMovieEntry;
   onPress: () => void;
   onPlay: () => void;
   onDelete: () => void;
+  t: (key: any) => string;
+  isRTL: boolean;
+  language: 'en' | 'ar' | 'fr';
 }) => {
   const poster = TMDBService.getImageUrl(entry.item.poster_path, 'w300');
   const title = getTitle(entry.item);
 
   return (
     <Box className="rounded-lg bg-card p-3">
-      <HStack space="md" className="items-center">
+      <HStack space="md" className="items-center" style={{ flexDirection: isRTL ? "row-reverse" : "row" }}>
         <Focusable
           onPress={onPress}
           className="rounded-md"
@@ -126,7 +136,7 @@ const FinishedMovieRow = ({
             {title}
           </Heading>
           <Text size="xs" className="mt-0.5 text-muted-foreground">
-            Finished {formatFinishedAt(entry.finishedAt)}
+            {t('finishedAt').replace('{date}', formatFinishedAt(entry.finishedAt, language))}
           </Text>
         </VStack>
 
