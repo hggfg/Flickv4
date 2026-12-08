@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 import { pickTrailerKey, TMDBService } from '@/src/services/TMDBService';
 import {
   isMovie,
@@ -27,6 +28,7 @@ interface DetailState {
 }
 
 export const useDetailData = (item: MediaItem) => {
+  const { language } = useAppLanguage();
   const movie = isMovie(item);
   const [state, setState] = useState<DetailState>({
     loading: true,
@@ -114,13 +116,14 @@ export const useDetailData = (item: MediaItem) => {
     return () => {
       cancelled = true;
     };
-  }, [item.id, movie]);
+  }, [item.id, movie, language]);
 
   return state;
 };
 
 /** Loads episodes for a given TV season on demand. */
 export const useSeasonEpisodes = (tvId: number, seasonNumber: number | null) => {
+  const { language } = useAppLanguage();
   const [episodes, setEpisodes] = useState<Episode[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -135,11 +138,11 @@ export const useSeasonEpisodes = (tvId: number, seasonNumber: number | null) => 
     } finally {
       setLoading(false);
     }
-  }, [tvId, seasonNumber]);
+  }, [tvId, seasonNumber, language]);
 
   useEffect(() => {
     load();
-  }, [load]);
+  }, [load, language]);
 
   return { episodes, loading };
 };

@@ -10,6 +10,7 @@ import type { TVSideNavHandle } from '@/src/components/tv/TVSideNav';
 import type { HomeRow } from '@/src/hooks/useHomeData';
 import type { CategoryQuery } from '@/src/services/categories';
 import type { MediaItem } from '@/src/types';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 
 interface HomeScreenTVProps {
   hero: MediaItem[];
@@ -72,6 +73,7 @@ export const HomeScreenTV = ({
   onSelectGenre,
   sidebarRef,
 }: HomeScreenTVProps) => {
+  const { t } = useAppLanguage();
   const [paneSize, setPaneSize] = useState({ width: 0, height: 0 });
 
   const onLayout = useCallback((e: LayoutChangeEvent) => {
@@ -114,7 +116,7 @@ export const HomeScreenTV = ({
           <Box className="mt-6">
             {continueItems.length > 0 && (
               <ContentRow
-                title="Continue Watching"
+                title={t("continueWatching")}
                 data={continueItems}
                 deviceKind="tv"
                 screenWidth={paneSize.width}
@@ -125,13 +127,13 @@ export const HomeScreenTV = ({
                 onEnterSelection={() => setCwSelecting(true)}
                 onExitSelection={() => setCwSelecting(false)}
                 onConfirmDelete={onRemoveContinue}
-                confirmTitle="Remove from Continue Watching?"
+                confirmTitle={t("continueWatching")}
               />
             )}
 
             {myList.length > 0 && (
               <ContentRow
-                title="My List"
+                title={t("myList")}
                 data={myList}
                 deviceKind="tv"
                 screenWidth={paneSize.width}

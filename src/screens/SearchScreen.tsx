@@ -13,6 +13,7 @@ import { Input, InputField, InputSlot, InputIcon } from '@/components/ui/input';
 import { ContentCard } from '@/src/components/ContentCard';
 import { TMDBService } from '@/src/services/TMDBService';
 import { useDebounce } from '@/src/hooks/useDebounce';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 import { useDeviceKind } from '@/src/hooks/useDeviceKind';
 import {
   getGridColumns,
@@ -36,6 +37,7 @@ const interleave = <T,>(a: T[], b: T[]): T[] => {
 
 export const SearchScreen = () => {
   const navigation = useNavigation<Nav>();
+  const { language, t } = useAppLanguage();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const deviceKind = useDeviceKind();
@@ -74,7 +76,7 @@ export const SearchScreen = () => {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [language]);
 
   useEffect(() => {
     const term = debouncedQuery.trim();
@@ -100,7 +102,7 @@ export const SearchScreen = () => {
     return () => {
       cancelled = true;
     };
-  }, [debouncedQuery]);
+  }, [debouncedQuery, language]);
 
   const hasQuery = debouncedQuery.trim().length > 0;
   const showTrending = !hasQuery;
@@ -121,7 +123,7 @@ export const SearchScreen = () => {
           <InputIcon as={SearchIcon} />
         </InputSlot>
         <InputField
-          placeholder="Search movies & TV shows"
+          placeholder={t('searchPlaceholder')}
           value={query}
           onChangeText={setQuery}
           autoCorrect={false}
@@ -155,7 +157,7 @@ export const SearchScreen = () => {
           ListHeaderComponent={
             showTrending && data.length ? (
               <Heading size="lg" className="mb-3 text-foreground">
-                Trending now
+                {t('trendingNow')}
               </Heading>
             ) : null
           }
@@ -170,13 +172,13 @@ export const SearchScreen = () => {
             hasQuery ? (
               <Center className="mt-20">
                 <Text className="text-muted-foreground">
-                  No results for “{debouncedQuery.trim()}”.
+                  {t('noResults')} “{debouncedQuery.trim()}”.
                 </Text>
               </Center>
             ) : (
               <Center className="mt-20">
                 <Text className="text-muted-foreground">
-                  Find something to watch.
+                  {t('findSomething')}
                 </Text>
               </Center>
             )

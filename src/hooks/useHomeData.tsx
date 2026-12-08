@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useMemo,
+  useEffect,
   useRef,
   useState,
   type ReactNode,
@@ -16,6 +17,7 @@ import {
 import { TMDBService } from '@/src/services/TMDBService';
 import type { MediaItem } from '@/src/types';
 import { getRegionName, useCatalogRegion } from '@/src/hooks/useCatalogRegion';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 
 export interface HomeRow {
   id: string;
@@ -69,10 +71,34 @@ const rowFromSpec = (spec: HomeRowSpec, data: MediaItem[]): HomeRow => ({
 
 export const HomeDataProvider = ({ children }: { children: ReactNode }) => {
   const { region } = useCatalogRegion();
-  const feed = useMemo(
-    () => buildHomeFeed(region, getRegionName(region)),
-    [region],
-  );
+  const { language } = useAppLanguage();
+  const feed = useMemo(() => {
+    const regionName = getRegionName(region);
+    const translations: Record<string, Record<'ar' | 'fr', string>> = {
+      'top-10-movies-regional': { ar: `أفضل 10 أفلام في ${regionName}`, fr: `Top 10 des films en ${regionName}` },
+      netflix: { ar: 'الأكثر رواجاً على Netflix', fr: 'Populaire sur Netflix' },
+      'top-10-movies-worldwide': { ar: 'أفضل 10 أفلام عالمياً', fr: 'Top 10 des films dans le monde' },
+      action: { ar: 'أفلام الأكشن', fr: 'Films d’action' },
+      'top-10-tv-regional': { ar: `أفضل 10 مسلسلات في ${regionName}`, fr: `Top 10 des séries en ${regionName}` },
+      'disney-plus': { ar: 'الأكثر رواجاً على Disney+', fr: 'Populaire sur Disney+' },
+      'top-10-tv-worldwide': { ar: 'أفضل 10 مسلسلات عالمياً', fr: 'Top 10 des séries dans le monde' },
+      horror: { ar: 'أفلام الرعب', fr: 'Films d’horreur' },
+      animation: { ar: 'أفلام الرسوم المتحركة', fr: 'Films d’animation' },
+      'prime-video': { ar: 'الأكثر رواجاً على Prime Video', fr: 'Populaire sur Prime Video' },
+      comedy: { ar: 'أفلام كوميدية', fr: 'Comédies' },
+      'drama-tv': { ar: 'مسلسلات درامية', fr: 'Séries dramatiques' },
+      'apple-tv': { ar: 'الأكثر رواجاً على Apple TV+', fr: 'Populaire sur Apple TV+' },
+      'sci-fi': { ar: 'أفلام الخيال العلمي', fr: 'Science-fiction' },
+      'crime-tv': { ar: 'مسلسلات الجريمة', fr: 'Séries policières' },
+      max: { ar: 'الأكثر رواجاً على Max', fr: 'Populaire sur Max' },
+      romance: { ar: 'أفلام رومانسية', fr: 'Films romantiques' },
+      thriller: { ar: 'أفلام التشويق', fr: 'Thrillers' },
+    };
+    return buildHomeFeed(region, regionName).map((spec) => ({
+      ...spec,
+      title: language === 'en' ? spec.title : translations[spec.id]?.[language] ?? spec.title,
+    }));
+  }, [region, language]);
   const feedRef = useRef(feed);
   feedRef.current = feed;
   const regionRef = useRef(region);
@@ -164,6 +190,8 @@ export const HomeDataProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [loadWave1, loadWave2]);
 
+  const previousLanguageRef = useRef(language);
+
   const refresh = useCallback(() => {
     setRefreshing(true);
     wave1DoneRef.current = false;
@@ -183,6 +211,13 @@ export const HomeDataProvider = ({ children }: { children: ReactNode }) => {
       }
     })();
   }, [loadWave1, loadWave2]);
+
+  useEffect(() => {
+    if (previousLanguageRef.current !== language) {
+      previousLanguageRef.current = language;
+      refresh();
+    }
+  }, [language, refresh]);
 
   const value = useMemo(
     () => ({

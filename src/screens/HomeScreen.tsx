@@ -29,6 +29,7 @@ import { useContinueWatching } from '@/src/hooks/useContinueWatching';
 import { useDeviceKind } from '@/src/hooks/useDeviceKind';
 import { getReleaseDate, getTitle, type MediaItem } from '@/src/types';
 import { getComingSoon } from '@/src/utils/comingSoon';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 import type { RootStackParamList } from '@/src/navigation/types';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
@@ -49,6 +50,7 @@ interface HomeScreenProps {
 
 export const HomeScreen = ({ sidebarRef }: HomeScreenProps = {}) => {
   const navigation = useNavigation<Nav>();
+  const { t } = useAppLanguage();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const deviceKind = useDeviceKind();
@@ -119,7 +121,7 @@ export const HomeScreen = ({ sidebarRef }: HomeScreenProps = {}) => {
         <VStack space="lg" className="items-center">
           <Text className="text-center text-muted-foreground">{error}</Text>
           <Button variant="outline" onPress={refresh} isDisabled={refreshing}>
-            <ButtonText>{refreshing ? 'Retrying…' : 'Try again'}</ButtonText>
+            <ButtonText>{refreshing ? t('retrying') : t('tryAgain')}</ButtonText>
           </Button>
         </VStack>
       </Center>
@@ -231,7 +233,7 @@ export const HomeScreen = ({ sidebarRef }: HomeScreenProps = {}) => {
 
           {continueItems.length > 0 && (
             <ContentRow
-              title="Continue Watching"
+              title={t("continueWatching")}
               data={continueItems}
               deviceKind={deviceKind}
               screenWidth={width}
@@ -248,7 +250,7 @@ export const HomeScreen = ({ sidebarRef }: HomeScreenProps = {}) => {
 
           {myList.length > 0 && (
             <ContentRow
-              title="My List"
+              title={t("myList")}
               data={myList}
               deviceKind={deviceKind}
               screenWidth={width}
