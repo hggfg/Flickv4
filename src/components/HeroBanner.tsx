@@ -14,6 +14,7 @@ import { useTitleLogo } from '@/src/hooks/useTitleLogo';
 import { getTitle, type MediaItem } from '@/src/types';
 import type { DeviceKind } from '@/src/utils/responsive';
 import { TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 
 interface HeroBannerProps {
   item: MediaItem;
@@ -41,6 +42,7 @@ export const HeroBanner = ({
   onPress,
   comingSoonLabel,
 }: HeroBannerProps) => {
+  const { t } = useAppLanguage();
   const backdrop = TMDBService.getImageUrl(
     item.backdrop_path ?? item.poster_path,
     'w780',
@@ -110,7 +112,7 @@ export const HeroBanner = ({
               >
                 <HStack space="sm" className="items-center justify-center">
                   <Icon as={Play} className="text-black" />
-                  <Text className="font-semibold text-black">Play</Text>
+                  <Text className="font-semibold text-black">{t("playLabel")}</Text>
                 </HStack>
               </Focusable>
             )}
