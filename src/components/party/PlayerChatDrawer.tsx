@@ -10,6 +10,7 @@ import { Input, InputField } from '@/components/ui/input';
 import { Focusable } from '@/src/components/Focusable';
 import type { PartyChatLine } from '@/src/party/protocol';
 import { TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 
 interface PlayerChatDrawerProps {
   visible: boolean;
@@ -24,6 +25,7 @@ export const PlayerChatDrawer = ({
   onSend,
   onClose,
 }: PlayerChatDrawerProps) => {
+  const { t, isRTL } = useAppLanguage();
   const [draft, setDraft] = useState('');
   if (!visible) return null;
 
@@ -39,10 +41,10 @@ export const PlayerChatDrawer = ({
       <Pressable style={StyleSheet.absoluteFill} onPress={onClose}>
         <Box className="h-full w-full bg-background/70" />
       </Pressable>
-      <Box className="absolute bottom-0 right-0 top-0 w-[45%] bg-card">
+      <Box className={`absolute bottom-0 top-0 w-[45%] bg-card ${isRTL ? "left-0" : "right-0"}`}>
         <HStack className="items-center justify-between px-4 py-3">
           <Heading size="md" bold className="text-foreground">
-            Chat
+            {t('chatTitle')}
           </Heading>
           <Focusable
             onPress={onClose}
@@ -54,11 +56,11 @@ export const PlayerChatDrawer = ({
         </HStack>
         <ScrollView className="flex-1 px-4">
           <Text size="sm" className="mb-3 text-muted-foreground">
-            Messages stay in this room.
+            {t('chatRoomOnly')}
           </Text>
           {chat.length === 0 ? (
             <Text size="xs" className="text-muted-foreground">
-              No messages yet.
+              {t('noMessagesYet')}
             </Text>
           ) : (
             chat.map((line, i) => (
@@ -81,7 +83,7 @@ export const PlayerChatDrawer = ({
               <InputField
                 value={draft}
                 onChangeText={setDraft}
-                placeholder="Say something"
+                placeholder={t("chatPlaceholder")}
                 maxLength={200}
                 onSubmitEditing={sendDraft}
                 returnKeyType="send"
@@ -93,7 +95,7 @@ export const PlayerChatDrawer = ({
             className="items-center rounded-md bg-foreground px-4 py-2"
             focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
           >
-            <Text className="font-semibold text-background">Send</Text>
+            <Text className="font-semibold text-background">{t("sendAction")}</Text>
           </Focusable>
         </HStack>
       </Box>
