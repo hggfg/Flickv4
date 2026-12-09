@@ -311,7 +311,7 @@ export const SubtitleSettingsScreen = () => {
 {t('nativeStyleNote')}
               </Text>
 
-              <SettingRow label="Font size">
+              <SettingRow label={t('fontSize')}>
                 <HStack space="md" className="items-center">
                   <Button
                     size="sm"
