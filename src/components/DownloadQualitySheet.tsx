@@ -13,6 +13,7 @@ import { Focusable } from '@/src/components/Focusable';
 import type { PlaybackServer } from '@/src/hooks/useServers';
 import type { Variant } from '@/src/utils/hlsVariants';
 import { TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 
 export interface DownloadQualityChoice {
   height: number;
@@ -68,6 +69,7 @@ export const DownloadQualitySheet = ({
   onSelect,
   onClose,
 }: DownloadQualitySheetProps) => {
+  const { t, isRTL } = useAppLanguage();
   const [picking, setPicking] = useState<PickingPane>(null);
 
   useEffect(() => {
@@ -91,7 +93,7 @@ export const DownloadQualitySheet = ({
   };
 
   const paneTitle =
-    picking === 'server' ? 'Server' : picking === 'source' ? 'Source' : null;
+    picking === 'server' ? t('serverPane') : picking === 'source' ? t('sourcePane') : null;
 
   // If no HLS variants were found, still surface a single actionable option
   // so nothing is downloaded silently.
@@ -101,7 +103,7 @@ export const DownloadQualitySheet = ({
         label: v.label,
         bandwidth: v.bandwidth,
       }))
-    : [{ height: 0, label: 'Source (best available)' }];
+    : [{ height: 0, label: t('bestAvailableSource') }];
 
   return (
     <Box style={StyleSheet.absoluteFill} className="z-50">
@@ -117,7 +119,7 @@ export const DownloadQualitySheet = ({
               focusedClassName={`bg-primary/20 ${TV_FOCUS_BORDER_CLASSNAME}`}
             >
               <HStack className="items-center" space="xs">
-                <Icon as={ChevronLeft} className="text-foreground" />
+                <Icon as={isRTL ? ChevronRight : ChevronLeft} className="text-foreground" />
                 <Heading size="md" className="text-foreground">
                   {paneTitle}
                 </Heading>
@@ -125,7 +127,7 @@ export const DownloadQualitySheet = ({
             </Focusable>
           ) : (
             <Heading size="md" className="text-foreground">
-              Download
+              {t('downloadTitle')}
             </Heading>
           )}
         </HStack>
@@ -198,14 +200,14 @@ export const DownloadQualitySheet = ({
                       <Icon as={Server} className="text-foreground" />
                       <VStack>
                         <Text size="xs" className="text-muted-foreground">
-                          Server
+                          {t('serverPane')}
                         </Text>
                         <Text className="font-semibold text-foreground">
-                          {selectedServer?.name ?? 'Unknown'}
+                          {selectedServer?.name ?? t('unknownValue')}
                         </Text>
                       </VStack>
                     </HStack>
-                    <Icon as={ChevronRight} className="text-muted-foreground" />
+                    <Icon as={isRTL ? ChevronLeft : ChevronRight} className="text-muted-foreground" />
                   </HStack>
                 </Focusable>
               )}
@@ -223,11 +225,11 @@ export const DownloadQualitySheet = ({
                       <Icon as={Layers} className="text-foreground" />
                       <VStack>
                         <Text size="xs" className="text-muted-foreground">
-                          Source
+                          {t('sourcePane')}
                         </Text>
                         <Text className="font-semibold text-foreground">
                           {selectedStreamflixSource?.name ??
-                            (resolving ? 'Finding sources…' : 'Choose a source')}
+                            (resolving ? t('findingSources') : t('chooseSource'))}
                         </Text>
                       </VStack>
                     </HStack>
@@ -238,13 +240,13 @@ export const DownloadQualitySheet = ({
 
               <VStack space="xs">
                 <Text size="xs" className="px-3 text-muted-foreground">
-                  Quality
+                  {t('qualityLabel')}
                 </Text>
                 {resolving ? (
                   <HStack className="items-center px-3 py-3" space="sm">
                     <Spinner color="#E50914" />
                     <Text className="text-muted-foreground">
-                      Finding stream…
+                      {t('findingStreamLabel')}
                     </Text>
                   </HStack>
                 ) : resolveError ? (
@@ -268,7 +270,7 @@ export const DownloadQualitySheet = ({
                       focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
                     >
                       <Box className="rounded-md px-3 py-3">
-                        <HStack className="items-center justify-between">
+                        <HStack className={`items-center justify-between ${isRTL ? "flex-row-reverse" : ""}`}>
                           <Text className="font-semibold text-foreground">
                             {choice.label}
                           </Text>
