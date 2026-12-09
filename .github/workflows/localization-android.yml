@@ -1,6 +1,9 @@
 name: Localization Android Validation
 
 on:
+  push:
+    branches:
+      - flix-full-localization
   workflow_dispatch:
 
 permissions:
