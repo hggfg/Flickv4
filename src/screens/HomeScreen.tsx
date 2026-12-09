@@ -1,4 +1,4 @@
-import { useState, type RefObject } from 'react';
+import { useRef, useState, type RefObject } from 'react';
 import { useWindowDimensions } from 'react-native';
 import { RefreshControl } from 'react-native';
 import Animated, {
@@ -16,6 +16,8 @@ import { Spinner } from '@/components/ui/spinner';
 import { Text } from '@/components/ui/text';
 import { VStack } from '@/components/ui/vstack';
 import { AppHeader } from '@/src/components/AppHeader';
+import { AdBanner } from '@/src/components/AdBanner';
+import { showInterstitialBeforePlayback } from '@/src/services/ads';
 import { HeroCarousel } from '@/src/components/HeroCarousel';
 import { ContentRow } from '@/src/components/ContentRow';
 import { CatalogRow } from '@/src/components/CatalogRow';
@@ -59,6 +61,18 @@ export const HomeScreen = ({ sidebarRef }: HomeScreenProps = {}) => {
   const { entries: continueWatching, remove: removeContinue } =
     useContinueWatching();
 
+  const playbackInProgress = useRef(false);
+  const openPlayer = async (params: RootStackParamList['Player']) => {
+    if (playbackInProgress.current) return;
+    playbackInProgress.current = true;
+    try {
+      await showInterstitialBeforePlayback();
+      navigation.navigate('Player', params);
+    } finally {
+      playbackInProgress.current = false;
+    }
+  };
+
   // Row-scoped selection mode: long-pressing a card in "Continue Watching"
   // only affects that row (and same for "My List"). Users tap "Done" in the
   // header to exit selection mode without deleting anything.
@@ -78,12 +92,13 @@ export const HomeScreen = ({ sidebarRef }: HomeScreenProps = {}) => {
 
   const openDetail = (item: MediaItem) => navigation.navigate('Detail', { item });
 
-  const play = (item: MediaItem, resumeFrom?: number) =>
-    navigation.navigate('Player', {
+  const play = (item: MediaItem, resumeFrom?: number) => {
+    void openPlayer({
       item,
       title: getTitle(item),
       resumeFrom,
     });
+  };
 
   const playContinue = (item: MediaItem) => {
     const entry = continueWatching.find(
@@ -94,7 +109,7 @@ export const HomeScreen = ({ sidebarRef }: HomeScreenProps = {}) => {
     // For TV, hand the Player the latest watched season/episode so it resumes
     // that exact episode. For movies, `entry.season`/`entry.episode` are
     // undefined and Player treats it as a movie source.
-    navigation.navigate('Player', {
+    void openPlayer({
       item,
       title: getTitle(item),
       season: entry?.season,
@@ -111,6 +126,7 @@ export const HomeScreen = ({ sidebarRef }: HomeScreenProps = {}) => {
     return (
       <Center className="flex-1 bg-background">
         <Spinner size="large" color="#E50914" />
+        <AdBanner />
       </Center>
     );
   }
@@ -124,6 +140,7 @@ export const HomeScreen = ({ sidebarRef }: HomeScreenProps = {}) => {
             <ButtonText>{refreshing ? t('retrying') : t('tryAgain')}</ButtonText>
           </Button>
         </VStack>
+        <AdBanner />
       </Center>
     );
   }
@@ -279,7 +296,7 @@ export const HomeScreen = ({ sidebarRef }: HomeScreenProps = {}) => {
             />
           ))}
         </Box>
-        <Box style={{ height: insets.bottom + 16 }} />
+        <Box style={{ height: insets.bottom + 104 }} />
       </Animated.ScrollView>
 
       <Box className="absolute left-0 right-0 top-0" pointerEvents="box-none">
@@ -289,6 +306,7 @@ export const HomeScreen = ({ sidebarRef }: HomeScreenProps = {}) => {
           topInset={insets.top}
         />
       </Box>
+      <AdBanner />
     </Box>
   );
 };
