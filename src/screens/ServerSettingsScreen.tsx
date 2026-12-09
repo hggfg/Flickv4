@@ -192,7 +192,7 @@ export const ServerSettingsScreen = () => {
               duration: 4500,
               render: ({ id: toastId }) => (
                 <Toast nativeID={toastId} action="error" variant="solid">
-                  <ToastTitle>{`${server.name} test failed`}</ToastTitle>
+                  <ToastTitle>{`${server.name} ${t('serverTestFailed')}`}</ToastTitle>
                   <ToastDescription>
                     {e instanceof Error ? e.message : t('testFailed')}
                   </ToastDescription>
