@@ -144,6 +144,7 @@ export const ServerFormModal = ({
     movieTypeLabel,
     tvTypeLabel,
     scraperTimeoutSeconds,
+    t,
   ]);
 
   const onTestSuccess = useCallback(
@@ -168,7 +169,7 @@ export const ServerFormModal = ({
 
   const onTestError = useCallback(
     (message: string) => {
-      const label = testTarget?.name ?? 'Server';
+      const label = testTarget?.name ?? t('serverLabel');
       finishTest();
       toast.show({
         placement: 'top',
@@ -181,7 +182,7 @@ export const ServerFormModal = ({
         ),
       });
     },
-    [testTarget, finishTest, toast],
+    [testTarget, finishTest, toast, t],
   );
 
   const draftServerConfig = {
