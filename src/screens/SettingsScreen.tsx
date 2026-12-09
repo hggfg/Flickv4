@@ -212,7 +212,7 @@ export const SettingsScreen = () => {
             style={{ width: '100%', maxWidth: 420, alignSelf: 'center', borderRadius: 18, padding: 20, backgroundColor: '#202020', borderWidth: 1, borderColor: '#3A3A3A' }}
           >
             <View style={{ marginBottom: 16, alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
-              <Text size="xl" bold className="text-typography-white">{t('appLanguage')}</Text>
+              <Text size="xl" bold style={{ color: "#FFFFFF" }}>{t('appLanguage')}</Text>
               <Text size="xs" className="mt-1" style={{ color: '#B8B8B8' }}>{t('languagePickerHint')}</Text>
             </View>
             {([
