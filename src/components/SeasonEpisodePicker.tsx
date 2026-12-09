@@ -71,7 +71,7 @@ export const SeasonEpisodePicker = ({
           className="flex-row items-center justify-between rounded-md border border-border bg-secondary px-4 py-3 w-50"
           focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
         >
-          <Text className="font-semibold text-foreground">
+          <Text className={`font-semibold text-foreground ${isRTL ? "text-right" : "text-left"}`}>
             {selected?.name ?? t('selectSeason')}
           </Text>
           <Icon as={ChevronDown} className="text-foreground" />
