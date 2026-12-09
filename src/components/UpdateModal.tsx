@@ -17,13 +17,14 @@ import {
   type UpdateInfo,
 } from '@/src/services/UpdateService';
 import { TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 
 interface UpdateModalProps {
   visible: boolean;
   onClose: () => void;
   /** Pre-fetched update info (from the background checker). */
   initialUpdateInfo?: UpdateInfo | null;
-  /** Optional "Skip this version" callback. */
+  /** Optional "{t('skipVersion')}" callback. */
   onSkipVersion?: () => void;
 }
 
@@ -42,6 +43,7 @@ export const UpdateModal = ({
   initialUpdateInfo,
   onSkipVersion,
 }: UpdateModalProps) => {
+  const { t } = useAppLanguage();
   const [state, setState] = useState<UpdateState>('checking');
   const [info, setInfo] = useState<UpdateInfo | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
@@ -104,7 +106,7 @@ export const UpdateModal = ({
   // before the promise below even resolves — if we DO see it resolve, the
   // user most likely backed out of the installer, so offer a retry using
   // the file we already have (no need to re-download).
-  const runInstall = useCallback(async (file: File) => {
+  const run{t('installAction')} = useCallback(async (file: File) => {
     setState('installing');
     try {
       // Either outcome lands here in the same place: if the install
@@ -194,10 +196,10 @@ export const UpdateModal = ({
                 <VStack space="md" className="items-center py-8">
                   <Spinner size="large" color="#E50914" />
                   <Text className="text-foreground">
-                    Checking for Flix updates…
+                    {t('checkingUpdates')}
                   </Text>
                   <Text size="xs" className="text-muted-foreground">
-                    Current version: {updateService.getCurrentVersion()}
+                    {t('currentVersionLabel')} {updateService.getCurrentVersion()}
                   </Text>
                 </VStack>
               )}
@@ -209,24 +211,23 @@ export const UpdateModal = ({
                       ✓
                     </Text>
                     <Heading size="md" className="text-foreground">
-                      You&apos;re up to date
+                      {t('upToDate')}
                     </Heading>
                     <Text
                       size="sm"
                       className="text-center text-muted-foreground"
                     >
-                      Version {info?.currentVersion ?? info?.latestVersion} is
-                      the latest.
+                      {`Version ${info?.currentVersion ?? info?.latestVersion} ${t('latestVersionMessage')}`}
                     </Text>
                     {!!info?.releaseDate && (
                       <Text size="xs" className="text-muted-foreground">
-                        Released: {updateService.formatDate(info.releaseDate)}
+                        {t('releasedLabel')} {updateService.formatDate(info.releaseDate)}
                       </Text>
                     )}
                   </VStack>
                   <ChangelogSection
-                    title="Changelog"
-                    notes={info?.releaseNotes || 'No release notes were provided for this version.'}
+                    title={t('changelogLabel')}
+                    notes={info?.releaseNotes || t('noReleaseNotes')}
                   />
                 </VStack>
               )}
@@ -242,9 +243,9 @@ export const UpdateModal = ({
               {state === 'installing' && (
                 <VStack space="md" className="items-center py-8">
                   <Spinner size="large" color="#E50914" />
-                  <Text className="text-foreground">Opening installer…</Text>
+                  <Text className="text-foreground">{t('openingInstaller')}</Text>
                   <Text size="xs" className="text-center text-muted-foreground">
-                    Confirm the install prompt to finish updating.
+                    {t('confirmInstall')}
                   </Text>
                 </VStack>
               )}
@@ -253,8 +254,7 @@ export const UpdateModal = ({
                 <VStack space="md">
                   <VersionSummary info={info} />
                   <Text size="xs" className="text-center text-muted-foreground">
-                    Downloaded — install was cancelled or dismissed. You can
-                    try again without re-downloading.
+                    {t('downloadedInstall{t('cancelAction')}led')}
                   </Text>
                 </VStack>
               )}
@@ -265,10 +265,10 @@ export const UpdateModal = ({
                     !
                   </Text>
                   <Heading size="md" className="text-foreground">
-                    The update could not be completed
+                    {t('updateFailed')}
                   </Heading>
                   <Text size="sm" className="text-center text-muted-foreground">
-                    {errorMessage || 'Please try again in a moment.'}
+                    {errorMessage || t('tryAgainMessage')}
                   </Text>
                 </VStack>
               )}
@@ -280,7 +280,7 @@ export const UpdateModal = ({
                 className="mt-4 items-center rounded-md border border-border px-4 py-3"
                 focusedClassName={`bg-primary/10 ${TV_FOCUS_BORDER_CLASSNAME}`}
               >
-                <Text className="text-foreground">Check again</Text>
+                <Text className="text-foreground">{t('checkAgain')}</Text>
               </Focusable>
             )}
 
@@ -295,7 +295,7 @@ export const UpdateModal = ({
                       focusedClassName="border-2 border-foreground"
                     >
                       <Text className="font-semibold text-primary-foreground">
-                        Download & install
+                        {t('downloadInstall')}
                       </Text>
                     </Focusable>
                     <Focusable
@@ -303,7 +303,7 @@ export const UpdateModal = ({
                       className="items-center rounded-md border border-border px-4 py-3"
                       focusedClassName={`bg-primary/10 ${TV_FOCUS_BORDER_CLASSNAME}`}
                     >
-                      <Text className="text-foreground">Release page</Text>
+                      <Text className="text-foreground">{t('releasePage')}</Text>
                     </Focusable>
                   </>
                 ) : (
@@ -314,7 +314,7 @@ export const UpdateModal = ({
                     focusedClassName="border-2 border-foreground"
                   >
                     <Text className="font-semibold text-primary-foreground">
-                      View on GitHub
+                      {t('viewOnGithub')}
                     </Text>
                   </Focusable>
                 )}
@@ -335,7 +335,7 @@ export const UpdateModal = ({
                 <VStack space="sm">
                   <HStack className="items-center justify-between">
                     <Text size="sm" className="text-foreground">
-                      Downloading…
+                      {t('downloadingUpdate')}
                     </Text>
                     <Text size="sm" className="text-muted-foreground">
                       {Math.round(downloadProgress)}%
@@ -393,7 +393,7 @@ export const UpdateModal = ({
                   focusedClassName="border-2 border-foreground"
                 >
                   <Text className="font-semibold text-primary-foreground">
-                    {info && !canDownload ? 'View on GitHub' : 'Try again'}
+                    {info && !canDownload ? t('viewOnGithub') : t('tryAgainAction')}
                   </Text>
                 </Focusable>
                 {info?.releaseUrl && canDownload && (
@@ -403,7 +403,7 @@ export const UpdateModal = ({
                     focusedClassName={`bg-primary/10 ${TV_FOCUS_BORDER_CLASSNAME}`}
                   >
                     <Text className="text-foreground">
-                      Open in browser instead
+                      {t('openBrowserInstead')}
                     </Text>
                   </Focusable>
                 )}
@@ -423,12 +423,14 @@ const VersionSummary = ({
 }: {
   info: UpdateInfo;
   showDownloadSize?: boolean;
-}) => (
+}) => {
+  const { t } = useAppLanguage();
+  return (
   <>
     <VStack className="rounded-lg bg-background/40 p-4">
       <HStack className="items-center justify-between">
         <Text size="sm" className="text-muted-foreground">
-          Current version
+          {t('currentVersionShort')}
         </Text>
         <Text className="font-semibold text-foreground">
           {info.currentVersion}
@@ -436,7 +438,7 @@ const VersionSummary = ({
       </HStack>
       <HStack className="mt-2 items-center justify-between">
         <Text size="sm" className="text-muted-foreground">
-          Latest version
+          {t('latestVersionShort')}
         </Text>
         <Text className="font-semibold text-primary">
           {info.latestVersion}
@@ -451,10 +453,11 @@ const VersionSummary = ({
     )}
     {showDownloadSize && !!info.assetSize && (
       <Text size="xs" className="text-muted-foreground">
-        Download size: {updateService.formatFileSize(info.assetSize)}
+        {t('downloadSizeLabel')} {updateService.formatFileSize(info.assetSize)}
       </Text>
     )}
 
     <ChangelogSection notes={info.releaseNotes} />
   </>
-);
+  );
+};
