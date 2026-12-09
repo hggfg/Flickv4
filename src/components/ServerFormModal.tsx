@@ -321,7 +321,7 @@ export const ServerFormModal = ({
                   </Text>
                 </VStack>
 
-                <HStack space="sm">
+                <HStack space="sm" className={isRTL ? "flex-row-reverse" : ""}>
                   <VStack space="xs" className="flex-1">
                     <Input className="h-12 rounded-md bg-card">
                       <InputField
@@ -468,7 +468,7 @@ export const ServerFormModal = ({
             />
             <HStack
               space="xs"
-              className="absolute inset-x-0 bottom-0 items-center justify-between bg-black/70 px-2 py-1"
+              className={`absolute inset-x-0 bottom-0 items-center justify-between bg-black/70 px-2 py-1 ${isRTL ? "flex-row-reverse" : ""}`}
             >
               <Text
                 size="2xs"
