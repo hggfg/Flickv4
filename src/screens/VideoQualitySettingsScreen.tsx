@@ -14,34 +14,34 @@ import {
   useVideoQuality,
 } from '@/src/hooks/useVideoQuality';
 import { TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 
 export const VideoQualitySettingsScreen = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   const { preference, setPreference } = useVideoQuality();
+  const { t, isRTL } = useAppLanguage();
 
   return (
     <Box className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-      <HStack space="md" className="items-center px-4 py-3">
+      <HStack space="md" className={`items-center px-4 py-3 ${isRTL ? "flex-row-reverse" : ""}`}>
         <Focusable
           onPress={() => navigation.goBack()}
           hitSlop={12}
           className="rounded-full"
           focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
         >
-          <Icon as={ArrowLeft} size="xl" className="text-foreground" />
+          <Icon as={ArrowLeft} size="xl" className="text-foreground" style={isRTL ? { transform: [{ scaleX: -1 }] } : undefined} />
         </Focusable>
         <Heading size="xl" bold className="text-foreground">
-          Video quality
+          {t('videoQuality')}
         </Heading>
       </HStack>
 
       <ScrollView className="flex-1 px-4">
         <VStack space="md" className="pb-10">
           <Text className="text-muted-foreground">
-            Preferred quality for new streams. Auto lets the player adapt to
-            your connection. Fixed tiers map to the closest available variant;
-            they only affect HLS streams that expose multiple resolutions.
+{t('videoQualityDescription')}
           </Text>
 
           <VStack space="sm">
@@ -62,7 +62,7 @@ export const VideoQualitySettingsScreen = () => {
                           : 'text-foreground'
                       }
                     >
-                      {option.label}
+                      {option.value === 'auto' ? t('qualityAuto') : option.label}
                     </Text>
                     {active && (
                       <Text size="xs" className="text-primary">
