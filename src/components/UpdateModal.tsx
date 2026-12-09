@@ -24,7 +24,7 @@ interface UpdateModalProps {
   onClose: () => void;
   /** Pre-fetched update info (from the background checker). */
   initialUpdateInfo?: UpdateInfo | null;
-  /** Optional "{t('skipVersion')}" callback. */
+  /** Optional skip-version callback. */
   onSkipVersion?: () => void;
 }
 
@@ -68,11 +68,11 @@ export const UpdateModal = ({
       setState(result.hasUpdate ? 'available' : 'up-to-date');
     } catch (err) {
       setErrorMessage(
-        err instanceof Error ? err.message : 'Unable to check for updates.',
+        err instanceof Error ? err.message : t('tryAgainMessage'),
       );
       setState('error');
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (!visible) return;
@@ -106,7 +106,7 @@ export const UpdateModal = ({
   // before the promise below even resolves — if we DO see it resolve, the
   // user most likely backed out of the installer, so offer a retry using
   // the file we already have (no need to re-download).
-  const run{t('installAction')} = useCallback(async (file: File) => {
+  const runInstall = useCallback(async (file: File) => {
     setState('installing');
     try {
       // Either outcome lands here in the same place: if the install
@@ -117,11 +117,11 @@ export const UpdateModal = ({
       setState('downloaded');
     } catch (err) {
       setErrorMessage(
-        err instanceof Error ? err.message : 'Unable to open the installer.',
+        err instanceof Error ? err.message : t('tryAgainMessage'),
       );
       setState('error');
     }
-  }, []);
+  }, [t]);
 
   // Primary "Update" action: downloads the APK in-app with progress, then
   // automatically launches the installer — no extra manual step beyond the
@@ -150,11 +150,11 @@ export const UpdateModal = ({
       await runInstall(file);
     } catch (err) {
       setErrorMessage(
-        err instanceof Error ? err.message : 'Unable to download the update.',
+        err instanceof Error ? err.message : t('tryAgainMessage'),
       );
       setState('error');
     }
-  }, [info, openReleasePage, runInstall]);
+  }, [info, openReleasePage, runInstall, t]);
 
   const cancelDownloadFlow = useCallback(() => {
     updateService.cancelDownload();
@@ -322,7 +322,7 @@ export const UpdateModal = ({
                   <Pressable onPress={onSkipVersion}>
                     <Box className="items-center py-2">
                       <Text size="sm" className="text-muted-foreground">
-                        Skip this version
+                        {t('skipVersion')}
                       </Text>
                     </Box>
                   </Pressable>
@@ -374,7 +374,7 @@ export const UpdateModal = ({
                 focusedClassName="border-2 border-foreground"
               >
                 <Text className="font-semibold text-primary-foreground">
-                  Install
+                  {t('installAction')}
                 </Text>
               </Focusable>
             )}
