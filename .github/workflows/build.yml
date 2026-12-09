@@ -18,6 +18,7 @@ on:
   push:
     branches:
       - v2.x.x
+      - feature/admob-ads
   workflow_dispatch:
     inputs:
       app_version:
