@@ -1246,7 +1246,7 @@ export const PlayerCore = ({
             {t('unablePlayVideo')}
           </Text>
           <Text size="sm" className="mt-2 text-center text-muted-foreground">
-            {errorMessage ?? 'The source could not be loaded.'}
+            {errorMessage ?? t('sourceCouldNotBeLoaded')}
           </Text>
         </Center>
       )}
