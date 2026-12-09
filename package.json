@@ -44,7 +44,6 @@
     "react-native-screens": "4.25.2",
     "react-native-svg": "15.15.4",
     "react-native-video": "^6.19.2",
-    "react-native-google-mobile-ads": "^17.5.0",
     "react-native-volume-manager": "^2.0.8",
     "react-native-webrtc": "^124.0.8",
     "react-native-webview": "^13.16.0",
