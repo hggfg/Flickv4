@@ -26,4 +26,4 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Check TypeScript
-        run: npx tsc --noEmit
+        run: npx tsc --noEmit --project tsconfig.mobile.json
