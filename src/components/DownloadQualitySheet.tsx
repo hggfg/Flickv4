@@ -220,8 +220,8 @@ export const DownloadQualitySheet = ({
                   className="rounded-md"
                   focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
                 >
-                  <HStack className="items-center justify-between rounded-md px-3 py-3">
-                    <HStack className="items-center" space="sm">
+                  <HStack className={`items-center justify-between rounded-md px-3 py-3 ${isRTL ? "flex-row-reverse" : ""}`}>
+                    <HStack className={`items-center ${isRTL ? "flex-row-reverse" : ""}`} space="sm">
                       <Icon as={Layers} className="text-foreground" />
                       <VStack>
                         <Text size="xs" className="text-muted-foreground">
@@ -233,7 +233,7 @@ export const DownloadQualitySheet = ({
                         </Text>
                       </VStack>
                     </HStack>
-                    <Icon as={ChevronRight} className="text-muted-foreground" />
+                    <Icon as={isRTL ? ChevronLeft : ChevronRight} className="text-muted-foreground" />
                   </HStack>
                 </Focusable>
               )}
