@@ -61,8 +61,8 @@ const TEST_TMDB_ID = 27205;
 const TEST_IMDB_ID = 'tt1375666';
 const TEST_TITLE = 'Inception';
 
-const formatScraperTimeout = (seconds: number): string =>
-  seconds <= 0 ? 'No timeout' : `${seconds}s timeout`;
+const formatScraperTimeout = (seconds: number, noTimeoutLabel: string): string =>
+  seconds <= 0 ? noTimeoutLabel : `${seconds}s timeout`;
 
 export const ServerSettingsScreen = () => {
   const navigation = useNavigation();
@@ -112,7 +112,7 @@ export const ServerSettingsScreen = () => {
         duration: 3500,
         render: ({ id }) => (
           <Toast nativeID={id} action="success" variant="solid">
-            <ToastTitle>{`${label} works`}</ToastTitle>
+            <ToastTitle>{`${label} ${t('serverWorks')}`}</ToastTitle>
             <ToastDescription>
               {t('testServerSuccess')}
             </ToastDescription>
@@ -125,7 +125,7 @@ export const ServerSettingsScreen = () => {
 
   const onTestError = useCallback(
     (message: string) => {
-      const label = testTarget?.name ?? 'Server';
+      const label = testTarget?.name ?? t('server');
       finishTest();
       toast.show({
         placement: 'top',
@@ -138,7 +138,7 @@ export const ServerSettingsScreen = () => {
         ),
       });
     },
-    [testTarget, finishTest, toast],
+    [testTarget, finishTest, toast, t],
   );
 
   const runTest = useCallback(
@@ -397,6 +397,7 @@ const ServerRow = ({
         <Text size="2xs" className="text-muted-foreground">
           {formatScraperTimeout(
             server.scraperTimeoutSeconds ?? DEFAULT_SCRAPER_TIMEOUT_SECONDS,
+            t('noTimeout'),
           )}
         </Text>
       </VStack>
