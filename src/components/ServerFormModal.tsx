@@ -127,7 +127,7 @@ export const ServerFormModal = ({
     setTesting(true);
     setTestTarget({
       id: '__draft__',
-      name: name.trim() || 'New server',
+      name: name.trim() || t('newServer'),
       url: normalizeUrl(url),
       movieUrlPattern: movieUrlPattern || undefined,
       tvUrlPattern: tvUrlPattern || undefined,
@@ -148,22 +148,22 @@ export const ServerFormModal = ({
 
   const onTestSuccess = useCallback(
     (_data: ExtractedStream) => {
-      const label = testTarget?.name ?? 'Server';
+      const label = testTarget?.name ?? t('serverLabel');
       finishTest();
       toast.show({
         placement: 'top',
         duration: 3500,
         render: ({ id }) => (
           <Toast nativeID={id} action="success" variant="solid">
-            <ToastTitle>{`${label} works`}</ToastTitle>
+            <ToastTitle>{`${label} ${t('serverWorks')}`}</ToastTitle>
             <ToastDescription>
-              Resolved a test stream successfully.
+              {t('testStreamResolved')}
             </ToastDescription>
           </Toast>
         ),
       });
     },
-    [testTarget, finishTest, toast],
+    [testTarget, finishTest, toast, t],
   );
 
   const onTestError = useCallback(
@@ -175,7 +175,7 @@ export const ServerFormModal = ({
         duration: 4500,
         render: ({ id }) => (
           <Toast nativeID={id} action="error" variant="solid">
-            <ToastTitle>{`${label} test failed`}</ToastTitle>
+            <ToastTitle>{`${label} ${t('serverTestFailed')}`}</ToastTitle>
             <ToastDescription>{message}</ToastDescription>
           </Toast>
         ),
@@ -244,21 +244,19 @@ export const ServerFormModal = ({
               contentContainerStyle={{ paddingBottom: 40 }}
             >
               <Text size="sm" className="mb-4 text-muted-foreground">
-                Streams are resolved using
+                {t('serverPatternIntro')}
                 {'  '}
                 <Text size="sm" className="text-foreground">
                   {'{url}/{type}/{tmdbId}'}
                 </Text>
                 {'  '}
-                for movies and
+                {t('serverPatternMovies')}
                 {'  '}
                 <Text size="sm" className="text-foreground">
                   {'{url}/{type}/{tmdbId}/{season}/{episode}'}
                 </Text>
                 {'  '}
-                for TV shows by default. You can override either pattern, and
-                what &quot;movie&quot;/&quot;tv&quot; are called in the URL,
-                below.
+                {t('serverPatternTv')}
               </Text>
 
               <VStack space="md" className="pb-10">
@@ -308,20 +306,17 @@ export const ServerFormModal = ({
                     />
                   </Input>
                   <Text size="xs" className="text-muted-foreground">
-                    Leave either blank to use its default path pattern.
-                    Placeholders:
+                    {t('leavePatternBlank')} {t('placeholdersLabel')}
                     {' '}
                     {'{url}'} {'{type}'} {'{tmdbId}'} {'{imdbId}'} {'{slug}'}{' '}
                     {'{season}'} {'{episode}'}
                     {'  '}(
-                    {'{slug}'} is the title turned into a URL-safe slug, e.g.
+                    {'{slug}'} {t('slugExplanation')}
                     {' '}
                     <Text size="xs" className="text-foreground">
                       disclosure-day
                     </Text>
-                    ; unlike the movie pattern, the TV default already
-                    includes {'{season}'}/{'{episode}'} — a custom TV
-                    pattern must include them explicitly if it needs them)
+                    ; {t('tvPatternExplanation')})
                   </Text>
                 </VStack>
 
@@ -352,7 +347,7 @@ export const ServerFormModal = ({
                   </VStack>
                 </HStack>
                 <Text size="xs" className="-mt-2 text-muted-foreground">
-                  Some servers call movies/TV shows something other than
+                  {t('serverTypeHelp')}
                   {' '}
                   <Text size="xs" className="text-foreground">
                     movie
@@ -362,8 +357,7 @@ export const ServerFormModal = ({
                     tv
                   </Text>
                   {' '}
-                  in the URL — set what they should be here. Leave blank to
-                  keep the defaults.
+                 
                 </Text>
 
                 <VStack space="xs">
@@ -387,19 +381,14 @@ export const ServerFormModal = ({
                                 : 'text-foreground'
                             }
                           >
-                            {opt.label}
+                            {opt.value === 0 ? t('noTimeout') : opt.label}
                           </ButtonText>
                         </Button>
                       );
                     })}
                   </Box>
                   <Text size="xs" className="text-muted-foreground">
-                    How long to wait for a stream after the page loads before
-                    giving up. Independent of Settings &gt; Debug video
-                    player — pick &quot;No timeout&quot; on a server with a
-                    frequent captcha challenge so you have time to solve it by
-                    hand (turn on Debug video player to actually see/interact
-                    with it).
+                    {t('scraperTimeoutHelp')}
                   </Text>
                 </VStack>
 
@@ -485,7 +474,7 @@ export const ServerFormModal = ({
                 className="flex-1 text-foreground"
                 numberOfLines={1}
               >
-                Testing {testTarget.name}…
+                {t('testingLabel')} {testTarget.name}…
               </Text>
               <Focusable
                 onPress={finishTest}
