@@ -424,11 +424,11 @@ const VersionSummary = ({
   info: UpdateInfo;
   showDownloadSize?: boolean;
 }) => {
-  const { t } = useAppLanguage();
+  const { t, isRTL } = useAppLanguage();
   return (
   <>
     <VStack className="rounded-lg bg-background/40 p-4">
-      <HStack className="items-center justify-between">
+      <HStack className={`items-center justify-between ${isRTL ? "flex-row-reverse" : ""}`}>
         <Text size="sm" className="text-muted-foreground">
           {t('currentVersionShort')}
         </Text>
