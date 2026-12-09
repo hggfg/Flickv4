@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   ImageBackground,
@@ -94,7 +94,7 @@ import { WatchPartyIntroModal } from '@/src/components/party/WatchPartyIntroModa
 import { partyContentFromItem } from '@/src/party/content';
 import { useWatchParty } from '@/src/hooks/useWatchParty';
 import { useAppLanguage } from '@/src/hooks/useAppLanguage';
-import type { RootStackScreenProps } from '@/src/navigation/types';
+import type { RootStackParamList, RootStackScreenProps } from '@/src/navigation/types';
 
 const AnimatedBox = Animated.createAnimatedComponent(Box);
 
@@ -254,12 +254,27 @@ export const DetailScreen = ({
 
   const firstEpisode = episodes[0];
 
+  const playbackInProgress = useRef(false);
+  const openPlayer = useCallback(
+    async (params: RootStackParamList['Player']) => {
+      if (playbackInProgress.current) return;
+      playbackInProgress.current = true;
+      try {
+        await showInterstitialBeforePlayback();
+        navigation.navigate('Player', params);
+      } finally {
+        playbackInProgress.current = false;
+      }
+    },
+    [navigation],
+  );
+
   const play = (opts?: {
     season?: number;
     episode?: number;
     label?: string;
   }) => {
-    navigation.navigate('Player', {
+    void openPlayer({
       item,
       title: opts?.label ?? getTitle(displayItem),
       season: opts?.season,
@@ -579,12 +594,12 @@ export const DetailScreen = ({
 
   const onPlayLocalMovie = useCallback(() => {
     if (!movieJob) return;
-    navigation.navigate('Player', {
+    void openPlayer({
       item,
       title: getTitle(displayItem),
       localSourceId: movieJob.id,
     });
-  }, [movieJob, item, navigation]);
+  }, [movieJob, item, displayItem, openPlayer]);
 
   const onDeleteLocalMovie = useCallback(() => {
     if (!movieJob) return;
@@ -1155,8 +1170,10 @@ export const DetailScreen = ({
           )}
         </Box>
 
-        <Box style={{ height: insets.bottom + 24 }} />
+        <Box style={{ height: insets.bottom + 104 }} />
       </Animated.ScrollView>
+
+      <AdBanner />
 
       {/* Sticky header: back button always pinned; title fades/slides in
           once the user scrolls past the logo/title block below the hero. */}
