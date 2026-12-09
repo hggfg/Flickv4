@@ -254,7 +254,7 @@ export const UpdateModal = ({
                 <VStack space="md">
                   <VersionSummary info={info} />
                   <Text size="xs" className="text-center text-muted-foreground">
-                    {t('downloadedInstall{t('cancelAction')}led')}
+                    {t('downloadedInstallCancelled')}
                   </Text>
                 </VStack>
               )}
@@ -361,7 +361,7 @@ export const UpdateModal = ({
                   className="items-center rounded-md border border-border px-4 py-3"
                   focusedClassName={`bg-primary/10 ${TV_FOCUS_BORDER_CLASSNAME}`}
                 >
-                  <Text className="text-foreground">Cancel</Text>
+                  <Text className="text-foreground">{t('cancelAction')}</Text>
                 </Focusable>
               </VStack>
             )}
@@ -448,7 +448,7 @@ const VersionSummary = ({
 
     {!!info.releaseDate && (
       <Text size="xs" className="text-muted-foreground">
-        Released: {updateService.formatDate(info.releaseDate)}
+        {t('releasedLabel')} {updateService.formatDate(info.releaseDate)}
       </Text>
     )}
     {showDownloadSize && !!info.assetSize && (
