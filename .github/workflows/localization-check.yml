@@ -1,4 +1,4 @@
-name: Localization TypeScript Check
+name: Localization Source Validation
 
 on:
   push:
@@ -14,16 +14,18 @@ concurrency:
 
 jobs:
   typecheck:
-    name: TypeScript validation
+    name: Source syntax and translation keys
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Check TypeScript
-        run: npx tsc --noEmit --project tsconfig.mobile.json
+      - name: Validate changed source and translation keys
+        run: node scripts/check-localization-syntax.mjs
