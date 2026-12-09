@@ -123,7 +123,7 @@ export const PlayerPartyDrawer = ({
                     className="min-w-0 flex-1 items-center rounded-md bg-primary/10 px-3 py-2"
                     focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
                   >
-                    <HStack space="xs" className="items-center">
+                    <HStack space="xs" className={`items-center ${isRTL ? "flex-row-reverse" : ""}`}>
                       <Icon
                         as={rtc.camOff ? VideoOff : Video}
                         size="sm"
