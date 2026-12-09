@@ -457,7 +457,7 @@ const VersionSummary = ({
       </Text>
     )}
 
-    <ChangelogSection notes={info.releaseNotes} />
+    <ChangelogSection title={t('changelogLabel')} notes={info.releaseNotes} />
   </>
   );
 };
