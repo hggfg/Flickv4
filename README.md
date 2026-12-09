@@ -32,7 +32,24 @@ Flixv4 2.0 is a ground-up revamp—not a polish pass. The app was rebuilt on **E
 
 ### Still the same idea
 
-No ads. No subscriptions. Movies and TV via TMDB metadata, offline watching when you need it, and a Netflix-inspired dark UI—just rebuilt to last.
+Ad-supported viewing with no subscription. Movies and TV via licensed content sources and TMDB metadata, offline watching when you need it, and a Netflix-inspired dark UI.
+
+---
+
+## Ads setup
+
+Flix integrates Google AdMob through `react-native-google-mobile-ads`. Configure these values in your local `.env` file:
+
+- `EXPO_PUBLIC_ADMOB_ANDROID_APP_ID`
+- `EXPO_PUBLIC_ADMOB_IOS_APP_ID`
+- `EXPO_PUBLIC_ADMOB_BANNER_AD_UNIT_ID`
+- `EXPO_PUBLIC_ADMOB_INTERSTITIAL_AD_UNIT_ID`
+
+For automated builds, add the same names as GitHub Actions repository secrets. App IDs and ad-unit IDs are public identifiers, but keep build configuration consistent across environments. The Expo config uses Google's sample App IDs when an App ID is not configured; production ads require your own AdMob App IDs and ad-unit IDs.
+
+**A native development build is required. Expo Go is not supported** because Google Mobile Ads includes native code. After configuring the IDs, regenerate/rebuild the native app (for example, `npx expo run:android` or `npx expo run:ios`). During development, the app uses Google's test ad units. Configure consent messages in AdMob **Privacy & messaging** so the UMP consent flow can run before the ads SDK initializes.
+
+Banner ads appear at the bottom of Home and Details on phone layouts. Interstitials may appear before playback, with a three-minute frequency cap. Ads are disabled on TV layouts and are never mounted in the player.
 
 ---
 
