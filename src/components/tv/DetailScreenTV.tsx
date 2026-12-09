@@ -311,7 +311,7 @@ export const DetailScreenTV = ({
 
             {!!creators && (
               <Text size="sm" className="text-muted-foreground">
-                {movie ? 'Director' : 'Creators'}:{' '}
+                {movie ? t('directorLabel') : t('creatorsLabel')}:{' '}
                 <Text size="sm" className="text-foreground">
                   {creators}
                 </Text>
