@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  typecheck:
+  source-validation:
     name: Source syntax and translation keys
     runs-on: ubuntu-latest
     timeout-minutes: 20
