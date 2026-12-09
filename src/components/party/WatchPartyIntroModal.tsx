@@ -10,6 +10,7 @@ import { Icon } from '@/components/ui/icon';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Focusable } from '@/src/components/Focusable';
 import { TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 
 interface WatchPartyIntroModalProps {
   visible: boolean;
@@ -50,8 +51,9 @@ export const WatchPartyIntroModal = ({
   onContinue,
   onDismiss,
   presentation = 'modal',
-}: WatchPartyIntroModalProps) =>
-  wrapPresentation(
+}: WatchPartyIntroModalProps) => {
+  const { t, isRTL } = useAppLanguage();
+  return wrapPresentation(
     presentation,
     visible,
     onDismiss,
@@ -62,11 +64,11 @@ export const WatchPartyIntroModal = ({
             <HStack space="sm" className="items-center">
               <Icon as={Users} className="text-primary" />
               <Heading size="md" bold className="text-foreground">
-                Watch party
+                {t('watchParty')}
               </Heading>
               <Box className="rounded-full bg-primary/20 px-2 py-0.5">
                 <Text size="xs" bold className="text-primary">
-                  Beta
+                  {t('beta')}
                 </Text>
               </Box>
             </HStack>
@@ -81,17 +83,14 @@ export const WatchPartyIntroModal = ({
 
           <VStack space="md">
             <Text size="sm" className="text-muted-foreground">
-              Watch the same title together. Each device plays its own stream;
-              the room only syncs play, pause, and seek. Friends can join from
-              Flick or the web companion.
+{t('watchPartyIntro')}
             </Text>
             <Text size="sm" className="text-muted-foreground">
-              This feature is in beta rooms, sync, and the web player may be
-              unreliable.
+{t('watchPartyBetaNote')}
             </Text>
             <HStack className="justify-end">
               <Button onPress={onContinue}>
-                <ButtonText>Continue</ButtonText>
+                <ButtonText>{t('continue')}</ButtonText>
               </Button>
             </HStack>
           </VStack>
@@ -99,3 +98,4 @@ export const WatchPartyIntroModal = ({
       </Box>
     </Box>,
   );
+}
