@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   ImageBackground,
@@ -94,10 +94,6 @@ import { WatchPartyIntroModal } from '@/src/components/party/WatchPartyIntroModa
 import { partyContentFromItem } from '@/src/party/content';
 import { useWatchParty } from '@/src/hooks/useWatchParty';
 import { useAppLanguage } from '@/src/hooks/useAppLanguage';
-import {
-  initializePlaybackAds,
-  showPlaybackInterstitial,
-} from '@/src/ads/PlaybackInterstitial';
 import type { RootStackScreenProps } from '@/src/navigation/types';
 
 const AnimatedBox = Animated.createAnimatedComponent(Box);
@@ -257,24 +253,12 @@ export const DetailScreen = ({
   }, [movie, details, crew]);
 
   const firstEpisode = episodes[0];
-  const playbackAdInProgress = useRef(false);
 
-  useEffect(() => {
-    void initializePlaybackAds();
-  }, []);
-
-  const play = async (opts?: {
+  const play = (opts?: {
     season?: number;
     episode?: number;
     label?: string;
   }) => {
-    if (playbackAdInProgress.current) return;
-    playbackAdInProgress.current = true;
-    try {
-      await showPlaybackInterstitial();
-    } catch {
-      // Playback must remain available if the ad service fails.
-    }
     navigation.navigate('Player', {
       item,
       title: opts?.label ?? getTitle(displayItem),
@@ -285,7 +269,6 @@ export const DetailScreen = ({
           ? `S${opts.season} E${opts.episode}`
           : undefined,
     });
-    playbackAdInProgress.current = false;
   };
 
   const onShare = async () => {
@@ -594,21 +577,14 @@ export const DetailScreen = ({
     if (movieJob) void resume(movieJob.id);
   }, [movieJob, resume]);
 
-  const onPlayLocalMovie = useCallback(async () => {
-    if (!movieJob || playbackAdInProgress.current) return;
-    playbackAdInProgress.current = true;
-    try {
-      await showPlaybackInterstitial();
-    } catch {
-      // Playback must remain available if the ad service fails.
-    }
+  const onPlayLocalMovie = useCallback(() => {
+    if (!movieJob) return;
     navigation.navigate('Player', {
       item,
       title: getTitle(displayItem),
       localSourceId: movieJob.id,
     });
-    playbackAdInProgress.current = false;
-  }, [movieJob, item, navigation, displayItem]);
+  }, [movieJob, item, navigation]);
 
   const onDeleteLocalMovie = useCallback(() => {
     if (!movieJob) return;
