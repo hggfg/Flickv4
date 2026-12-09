@@ -28,6 +28,7 @@ import {
 } from '@/src/hooks/useVideoAspect';
 import type { Variant } from '@/src/utils/hlsVariants';
 import { TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 
 /** Session-only — resets to `1` (Normal) every time a new video is opened,
  * matching the `PlayerCore` state it backs. See the flick-player-controls
@@ -75,16 +76,6 @@ type SettingsCategory =
   | 'speed'
   | 'audio'
   | 'subtitles';
-
-const CATEGORY_LABELS: Record<SettingsCategory, string> = {
-  server: 'Server',
-  source: 'Source',
-  quality: 'Video quality',
-  aspect: 'Aspect ratio',
-  speed: 'Playback speed',
-  audio: 'Audio',
-  subtitles: 'Subtitles',
-};
 
 export interface StreamflixSourceOption {
   id: string;
@@ -178,6 +169,7 @@ export const PlayerSettingsDrawer = ({
 }: PlayerSettingsDrawerProps) => {
   const [activeCategory, setActiveCategory] =
     useState<SettingsCategory | null>(null);
+  const { t, isRTL } = useAppLanguage();
 
   if (!visible) return null;
 
@@ -194,25 +186,25 @@ export const PlayerSettingsDrawer = ({
   };
 
   const activeServerName =
-    servers.find((s) => s.id === activeServerId)?.name ?? 'Unknown';
+    servers.find((s) => s.id === activeServerId)?.name ?? t('unknown');
   const qualityValue =
     selectedVariantUri == null
-      ? 'Auto'
-      : variants.find((v) => v.uri === selectedVariantUri)?.label ?? 'Auto';
+      ? t('auto')
+      : variants.find((v) => v.uri === selectedVariantUri)?.label ?? t('auto');
   const subtitleValue =
     selectedSubtitleId == null
-      ? 'Off'
+      ? t('off')
       : subtitleTracks.find((t) => t.id === selectedSubtitleId)?.label ??
-        'On';
+        t('onLabel');
   const activeSourceName =
     streamflixSources.find((s) => s.id === activeStreamflixSourceId)?.name ??
     streamflixSources[0]?.name ??
-    'Auto';
+    t('auto');
   const audioValue =
     selectedAudioIndex == null
-      ? audioTracks[0]?.label ?? 'Default'
+      ? audioTracks[0]?.label ?? t('default')
       : audioTracks.find((t) => t.index === selectedAudioIndex)?.label ??
-        'Default';
+        t('default');
 
   return (
     <Box style={StyleSheet.absoluteFill} className="z-50">
@@ -221,7 +213,7 @@ export const PlayerSettingsDrawer = ({
         <Box className="h-full w-full bg-background/70" />
       </Pressable>
 
-      <Box className="absolute bottom-0 right-0 top-0 w-[45%] bg-card">
+      <Box className={`absolute bottom-0 top-0 w-[45%] bg-card ${isRTL ? "left-0" : "right-0"}`}>
         <HStack className="items-center justify-between px-4 py-3">
           <HStack space="sm" className="items-center">
             {activeCategory != null && (
@@ -235,8 +227,8 @@ export const PlayerSettingsDrawer = ({
             )}
             <Heading size="md" className="text-foreground">
               {activeCategory != null
-                ? CATEGORY_LABELS[activeCategory]
-                : 'Settings'}
+                ? t(activeCategory === 'server' ? 'server' : activeCategory === 'source' ? 'source' : activeCategory === 'quality' ? 'videoQuality' : activeCategory === 'aspect' ? 'videoAspect' : activeCategory === 'speed' ? 'playbackSpeed' : activeCategory === 'audio' ? 'audioLabel' : 'subtitles')
+                : t('playerSettings')}
             </Heading>
           </HStack>
           <Focusable
@@ -253,11 +245,11 @@ export const PlayerSettingsDrawer = ({
             <VStack space="lg">
               {(onSelectServer && servers.length > 1) ||
               (onSelectStreamflixSource && streamflixSources.length > 1) ? (
-                <SettingsSection title="Source">
+                <SettingsSection title={t('sourceSection')}>
                   {onSelectServer && servers.length > 1 && (
                     <SettingsMenuRow
                       icon={Server}
-                      label="Server"
+                      label={t('server')}
                       value={activeServerName}
                       onPress={() => setActiveCategory('server')}
                     />
@@ -265,7 +257,7 @@ export const PlayerSettingsDrawer = ({
                   {onSelectStreamflixSource && streamflixSources.length > 1 && (
                     <SettingsMenuRow
                       icon={Layers}
-                      label="Source"
+                      label={t('source')}
                       value={activeSourceName}
                       onPress={() => setActiveCategory('source')}
                     />
@@ -273,44 +265,44 @@ export const PlayerSettingsDrawer = ({
                 </SettingsSection>
               ) : null}
 
-              <SettingsSection title="Video">
+              <SettingsSection title={t('videoSection')}>
                 {variants.length > 1 && (
                   <SettingsMenuRow
                     icon={Settings2}
-                    label="Quality"
+                    label={t('qualityLabel')}
                     value={qualityValue}
                     onPress={() => setActiveCategory('quality')}
                   />
                 )}
                 <SettingsMenuRow
                   icon={Ratio}
-                  label="Aspect ratio"
+                  label={t('aspectRatio')}
                   value={getAspectLabel(aspect)}
                   onPress={() => setActiveCategory('aspect')}
                 />
               </SettingsSection>
 
-              <SettingsSection title="Audio & subtitles">
+              <SettingsSection title={t('audioSubtitleSection')}>
                 {onSelectAudio && audioTracks.length > 1 && (
                   <SettingsMenuRow
                     icon={AudioLines}
-                    label="Audio"
+                    label={t('audioLabel')}
                     value={audioValue}
                     onPress={() => setActiveCategory('audio')}
                   />
                 )}
                 <SettingsMenuRow
                   icon={Captions}
-                  label="Subtitles"
+                  label={t('subtitles')}
                   value={subtitleValue}
                   onPress={() => setActiveCategory('subtitles')}
                 />
               </SettingsSection>
 
-              <SettingsSection title="Playback">
+              <SettingsSection title={t('playbackSection')}>
                 <SettingsMenuRow
                   icon={Gauge}
-                  label="Speed"
+                  label={t('speedLabel')}
                   value={formatPlaybackSpeed(playbackRate)}
                   onPress={() => setActiveCategory('speed')}
                 />
@@ -376,8 +368,8 @@ export const PlayerSettingsDrawer = ({
           {activeCategory === 'quality' && (
             <VStack space="xs">
               <OptionRow
-                label="Auto"
-                hint="Adaptive"
+                label={t('auto')}
+                hint={t('adaptive')}
                 active={selectedVariantUri == null}
                 hasTVPreferredFocus
                 onPress={() => {
@@ -405,8 +397,8 @@ export const PlayerSettingsDrawer = ({
               {VIDEO_ASPECT_OPTIONS.map((opt, idx) => (
                 <OptionRow
                   key={opt.value}
-                  label={opt.label}
-                  hint={opt.hint}
+                  label={t(opt.value === 'contain' ? 'aspectContain' : opt.value === 'cover' ? 'aspectCover' : 'aspectFill')}
+                  hint={t(opt.value === 'contain' ? 'aspectContainHint' : opt.value === 'cover' ? 'aspectCoverHint' : 'aspectFillHint')}
                   active={aspect === opt.value}
                   hasTVPreferredFocus={idx === 0}
                   onPress={() => {
@@ -423,7 +415,7 @@ export const PlayerSettingsDrawer = ({
               {PLAYBACK_SPEED_OPTIONS.map((speed, idx) => (
                 <OptionRow
                   key={speed}
-                  label={formatPlaybackSpeed(speed)}
+                  label={speed === 1 ? t('normalSpeed') : `${speed}x`}
                   active={playbackRate === speed}
                   hasTVPreferredFocus={idx === 0}
                   onPress={() => {
@@ -445,12 +437,12 @@ export const PlayerSettingsDrawer = ({
                 <Box className="mb-3 border-b border-border pb-3">
                   <HStack className="items-center justify-between">
                     <Text size="sm" className="text-muted-foreground">
-                      Subtitle sync
+                      {t('subtitleSync')}
                     </Text>
                     {onChangeSubtitleOffset && subtitleOffsetSeconds !== 0 && (
                       <Pressable onPress={() => onChangeSubtitleOffset(0)}>
                         <Text size="xs" className="text-primary">
-                          Reset
+                          {t('reset')}
                         </Text>
                       </Pressable>
                     )}
@@ -469,7 +461,7 @@ export const PlayerSettingsDrawer = ({
                         <ButtonText>-{OFFSET_STEP}s</ButtonText>
                       </Button>
                       <Text className="min-w-20 text-center text-foreground">
-                        {formatOffset(subtitleOffsetSeconds)}
+                        {subtitleOffsetSeconds === 0 ? t('inSync') : formatOffset(subtitleOffsetSeconds)}
                       </Text>
                       <Button
                         size="sm"
@@ -482,7 +474,7 @@ export const PlayerSettingsDrawer = ({
                     </HStack>
                   ) : (
                     <Text size="xs" className="mt-1 text-muted-foreground">
-                      Sync is unavailable for this stream.
+                      {t('syncUnavailable')}
                     </Text>
                   )}
                 </Box>
@@ -490,7 +482,7 @@ export const PlayerSettingsDrawer = ({
 
               {subtitlesLoading ? (
                 <Text className="py-2 text-muted-foreground">
-                  Loading more tracks…
+                  {t('loadingTracks')}
                 </Text>
               ) : null}
               {subtitlesError ? (
@@ -499,7 +491,7 @@ export const PlayerSettingsDrawer = ({
                 </Text>
               ) : null}
               <OptionRow
-                label="Off"
+                label={t('off')}
                 active={selectedSubtitleId == null}
                 hasTVPreferredFocus
                 onPress={() => {
