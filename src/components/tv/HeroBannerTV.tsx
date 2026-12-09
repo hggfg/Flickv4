@@ -16,6 +16,7 @@ import { useTitleLogo } from '@/src/hooks/useTitleLogo';
 import { getTitle, type MediaItem } from '@/src/types';
 import type { TVSideNavHandle } from '@/src/components/tv/TVSideNav';
 import { TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 
 interface HeroBannerTVProps {
   item: MediaItem;
@@ -43,6 +44,7 @@ export const HeroBannerTV = ({
   comingSoonLabel,
   sidebarRef,
 }: HeroBannerTVProps) => {
+  const { t } = useAppLanguage();
   const backdrop = TMDBService.getImageUrl(
     item.backdrop_path ?? item.poster_path,
     'w780',
@@ -134,7 +136,7 @@ export const HeroBannerTV = ({
               >
                 <HStack space="sm" className="items-center justify-center">
                   <Icon as={Play} className="text-black" />
-                  <Text className="font-semibold text-black">Play</Text>
+                  <Text className="font-semibold text-black">{t("playLabel")}</Text>
                 </HStack>
               </Focusable>
             )}
