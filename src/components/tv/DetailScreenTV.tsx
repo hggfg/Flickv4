@@ -142,7 +142,7 @@ export const DetailScreenTV = ({
   onLoadMoreSimilar,
   onPressSimilar,
 }: DetailScreenTVProps) => {
-  const { t } = useAppLanguage();
+  const { t, isRTL } = useAppLanguage();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const heroHeight = height * 0.5;
@@ -208,7 +208,7 @@ export const DetailScreenTV = ({
                   alt={getTitle(item)}
                   resizeMode="contain"
                   className="h-24 w-full"
-                  style={{ alignSelf: 'flex-start' }}
+                  style={{ alignSelf: isRTL ? 'flex-end' : 'flex-start' }}
                 />
               ) : (
                 <Heading size="4xl" bold className="text-foreground" numberOfLines={2}>
@@ -216,7 +216,7 @@ export const DetailScreenTV = ({
                 </Heading>
               )}
 
-              <HStack space="sm" className="items-center">
+              <HStack space="sm" className={`items-center ${isRTL ? "flex-row-reverse" : ""}`}>
                 {!!year && (
                   <Text size="md" className="text-muted-foreground">
                     {year}
@@ -239,7 +239,7 @@ export const DetailScreenTV = ({
 
         {/* Actions + metadata */}
         <VStack space="lg" style={{ paddingHorizontal: contentPadding }} className="mt-6">
-          <HStack space="md" className="items-center">
+          <HStack space="md" className={`items-center ${isRTL ? "flex-row-reverse" : ""}`}>
             {coming.comingSoon ? (
               <Button size="lg" className="w-64 bg-secondary" isDisabled>
                 <ButtonIcon as={CalendarClock} className="text-secondary-foreground" />
@@ -296,12 +296,12 @@ export const DetailScreenTV = ({
           </HStack>
 
           <VStack space="sm" style={{ maxWidth: 720 }}>
-            <Text className="text-foreground">{item.overview}</Text>
+            <Text className={`text-foreground ${isRTL ? "text-right" : "text-left"}`}>{item.overview}</Text>
 
             {!!starring && (
               <Text size="sm" className="text-muted-foreground">
                 <Text size="sm" className="text-muted-foreground">
-                  Starring:{' '}
+                  {t('starringLabel')}{' '}
                 </Text>
                 <Text size="sm" className="text-foreground">
                   {starring}
@@ -323,7 +323,7 @@ export const DetailScreenTV = ({
         {/* Tabs */}
         <HStack
           space="xl"
-          className="mt-8 border-b border-border"
+          className={`mt-8 border-b border-border ${isRTL ? "flex-row-reverse" : ""}`}
           style={{ paddingHorizontal: contentPadding }}
         >
           {!movie && (
