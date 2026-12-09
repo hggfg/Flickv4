@@ -33,6 +33,10 @@ runs:
         node-version: '20'
         cache: npm
 
+    - name: Refresh npm lockfile for native dependencies
+      shell: bash
+      run: npm install --package-lock-only --ignore-scripts
+
     - name: Install JS dependencies
       shell: bash
       run: npm ci
