@@ -1,5 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 import { ArrowLeft } from 'lucide-react-native';
 import { Box } from '@/components/ui/box';
 import { VStack } from '@/components/ui/vstack';
@@ -12,67 +13,55 @@ import { Focusable } from '@/src/components/Focusable';
 import { TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
 
 export const DisclaimerScreen = () => {
+  const { t, isRTL } = useAppLanguage();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
 
   return (
     <Box className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-      <HStack space="md" className="items-center px-4 py-3">
+      <HStack space="md" className="items-center px-4 py-3" style={{ flexDirection: isRTL ? "row-reverse" : "row" }}>
         <Focusable
           onPress={() => navigation.goBack()}
           hitSlop={12}
           className="rounded-full"
           focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
         >
-          <Icon as={ArrowLeft} size="xl" className="text-foreground" />
+          <Icon as={ArrowLeft} size="xl" className="text-foreground" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
         </Focusable>
         <Heading size="xl" bold className="text-foreground">
-          Disclaimer
+          {t('disclaimer')}
         </Heading>
       </HStack>
 
       <ScrollView className="flex-1 px-4">
         <VStack space="lg" className="pb-10">
-          <Section title="No hosted content">
+          <Section title={t('noHostedContent')}>
             <Text className="text-muted-foreground">
-              Flix does not host, upload, or distribute any of the video
-              content shown in the app. The app is a client that indexes public
-              metadata and points at external streaming servers configured by
-              the user under Settings → Playback server.
+              {t('hostedContentBody')}
             </Text>
           </Section>
 
-          <Section title="Third-party servers">
+          <Section title={t('thirdPartyServers')}>
             <Text className="text-muted-foreground">
-              Any streams played through Flix come from third-party servers
-              that are not owned, operated, or endorsed by us. The availability,
-              legality, and quality of those streams is the sole responsibility
-              of the operators of those servers.
+              {t('thirdPartyBody')}
             </Text>
           </Section>
 
-          <Section title="Copyright">
+          <Section title={t('copyright')}>
             <Text className="text-muted-foreground">
-              If you are a rights holder and believe your content is being
-              streamed unlawfully through a third-party server, please contact
-              that server&apos;s operator directly. Flix does not have the
-              ability to remove content from external servers.
+              {t('copyrightBody')}
             </Text>
           </Section>
 
-          <Section title="Responsible use">
+          <Section title={t('responsibleUse')}>
             <Text className="text-muted-foreground">
-              You are responsible for ensuring that your use of Flix and any
-              content accessed through third-party services complies with the
-              laws and regulations that apply in your jurisdiction.
+              {t('responsibleBody')}
             </Text>
           </Section>
 
-          <Section title="No warranty">
+          <Section title={t('noWarranty')}>
             <Text className="text-muted-foreground">
-              The app is provided &quot;as is&quot;, without warranty of any
-              kind. The authors are not liable for any damages arising from the
-              use of this app.
+              {t('warrantyBody')}
             </Text>
           </Section>
         </VStack>

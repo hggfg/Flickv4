@@ -26,6 +26,7 @@ import {
   type LiveEpgDay,
 } from '@/src/services/DaddyLiveService';
 import type { RootStackParamList } from '@/src/navigation/types';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type Mode = 'channels' | 'schedule';
@@ -63,6 +64,7 @@ export const LiveTvScreen = () => {
   const insets = useSafeAreaInsets();
   const deviceKind = useDeviceKind();
   const padding = getHorizontalPadding(deviceKind);
+  const { t, isRTL } = useAppLanguage();
 
   const [mode, setMode] = useState<Mode>('channels');
   const [scope, setScope] = useState<Scope>('all');
@@ -193,18 +195,18 @@ export const LiveTvScreen = () => {
           className="mb-2 rounded-xl bg-card px-4 py-3"
           focusedClassName={`bg-primary/20 ${TV_FOCUS_BORDER_CLASSNAME}`}
         >
-          <HStack className="items-center justify-between">
-            <VStack className="mr-3 flex-1">
+          <HStack className={`items-center justify-between ${isRTL ? "flex-row-reverse" : ""}`}>
+            <VStack className={`flex-1 ${isRTL ? "ml-3" : "mr-3"}`}>
               <Text size="md" bold className="text-foreground" numberOfLines={1}>
                 {item.name}
               </Text>
               {item.nowPlaying ? (
                 <Text size="sm" className="text-muted-foreground" numberOfLines={1}>
-                  Now: {item.nowPlaying}
+                  {t('now')} {item.nowPlaying}
                 </Text>
               ) : item.nextUp ? (
                 <Text size="sm" className="text-muted-foreground" numberOfLines={1}>
-                  Next: {item.nextUp}
+                  {t('next')} {item.nextUp}
                 </Text>
               ) : null}
             </VStack>
@@ -226,7 +228,7 @@ export const LiveTvScreen = () => {
         </Focusable>
       );
     },
-    [favorites, onToggleFavorite, openChannel, resolvingId],
+    [favorites, onToggleFavorite, openChannel, resolvingId, t],
   );
 
   if (loading) {
@@ -250,7 +252,7 @@ export const LiveTvScreen = () => {
               void load(true);
             }}
           >
-            <ButtonText>Try again</ButtonText>
+            <ButtonText>{t('tryAgain')}</ButtonText>
           </Button>
         </VStack>
       </Center>
@@ -260,17 +262,17 @@ export const LiveTvScreen = () => {
   return (
     <Box className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
       <Box style={{ paddingHorizontal: padding }} className="pb-3 pt-2">
-        <Heading size="xl" bold className="text-foreground">
-          Live TV
+        <Heading size="xl" bold className={`text-foreground ${isRTL ? "text-right" : ""}`}>
+          {t('liveTV')}
         </Heading>
         <HStack space="sm" className="mt-3">
           <Chip
-            label="Channels"
+            label={t('channels')}
             active={mode === 'channels'}
             onPress={() => setMode('channels')}
           />
           <Chip
-            label="Schedule"
+            label={t('schedule')}
             active={mode === 'schedule'}
             onPress={() => setMode('schedule')}
           />
@@ -283,8 +285,8 @@ export const LiveTvScreen = () => {
             <InputField
               placeholder={
                 mode === 'channels'
-                  ? 'Search channels or events'
-                  : 'Search schedule'
+                  ? t('searchChannelsEvents')
+                  : t('searchSchedule')
               }
               value={query}
               onChangeText={setQuery}
@@ -294,17 +296,17 @@ export const LiveTvScreen = () => {
         {mode === 'channels' ? (
           <HStack space="sm" className="mt-3">
             <Chip
-              label="All"
+              label={t('all')}
               active={scope === 'all'}
               onPress={() => setScope('all')}
             />
             <Chip
-              label="Favorites"
+              label={t('favorites')}
               active={scope === 'favorites'}
               onPress={() => setScope('favorites')}
             />
             <Chip
-              label="Recent"
+              label={t('recent')}
               active={scope === 'recent'}
               onPress={() => setScope('recent')}
             />
@@ -323,7 +325,7 @@ export const LiveTvScreen = () => {
           }}
         >
           <Chip
-            label="All categories"
+            label={t('allCategories')}
             active={category == null}
             onPress={() => setCategory(null)}
           />
@@ -352,7 +354,7 @@ export const LiveTvScreen = () => {
             {days.map((day, index) => (
               <Chip
                 key={`${day.date ?? day.label}-${index}`}
-                label={day.label || `Day ${index + 1}`}
+                label={day.label || t('day').replace('{number}', String(index + 1))}
                 active={index === dayIndex}
                 onPress={() => setDayIndex(index)}
               />
@@ -388,7 +390,7 @@ export const LiveTvScreen = () => {
           }
           ListEmptyComponent={
             <Center className="py-16">
-              <Text className="text-muted-foreground">No channels match.</Text>
+              <Text className="text-muted-foreground">{t('noChannelsMatch')}</Text>
             </Center>
           }
         />
@@ -412,7 +414,7 @@ export const LiveTvScreen = () => {
           }
           ListEmptyComponent={
             <Center className="py-16">
-              <Text className="text-muted-foreground">No events match.</Text>
+              <Text className="text-muted-foreground">{t('noEventsMatch')}</Text>
             </Center>
           }
           renderItem={({ item: section }) => (

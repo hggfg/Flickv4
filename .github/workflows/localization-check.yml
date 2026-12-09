@@ -1,0 +1,31 @@
+name: Localization Source Validation
+
+on:
+  push:
+    branches:
+      - flix-full-localization
+  pull_request:
+    branches:
+      - v2.x.x
+
+concurrency:
+  group: localization-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-validation:
+    name: Source syntax and translation keys
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Validate changed source and translation keys
+        run: node scripts/check-localization-syntax.mjs

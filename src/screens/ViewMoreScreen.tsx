@@ -17,6 +17,7 @@ import { getGridColumns, getHorizontalPadding } from '@/src/utils/responsive';
 import { TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
 import type { MediaItem } from '@/src/types';
 import type { RootStackScreenProps } from '@/src/navigation/types';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 
 export const ViewMoreScreen = ({
   route,
@@ -26,6 +27,7 @@ export const ViewMoreScreen = ({
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const deviceKind = useDeviceKind();
+  const { t, isRTL } = useAppLanguage();
 
   const [items, setItems] = useState<MediaItem[]>([]);
   const [page, setPage] = useState(1);
@@ -73,14 +75,14 @@ export const ViewMoreScreen = ({
 
   return (
     <Box className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-      <HStack space="md" className="items-center px-4 py-3">
+      <HStack space="md" className={`items-center px-4 py-3 ${isRTL ? "flex-row-reverse" : ""}`}>
         <Focusable
           onPress={() => navigation.goBack()}
           hitSlop={12}
           className="rounded-full"
           focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
         >
-          <Icon as={ArrowLeft} size="xl" className="text-foreground" />
+          <Icon as={ArrowLeft} size="xl" className="text-foreground" style={isRTL ? { transform: [{ scaleX: -1 }] } : undefined} />
         </Focusable>
         <Heading size="xl" bold className="flex-1 text-foreground" numberOfLines={1}>
           {title}
@@ -122,7 +124,7 @@ export const ViewMoreScreen = ({
           }
           ListEmptyComponent={
             <Center className="mt-20">
-              <Text className="text-muted-foreground">Nothing to show.</Text>
+              <Text className="text-muted-foreground">{t('viewMoreEmpty')}</Text>
             </Center>
           }
         />

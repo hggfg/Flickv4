@@ -93,6 +93,7 @@ import { PartyLobbyModal } from '@/src/components/party/PartyLobbyModal';
 import { WatchPartyIntroModal } from '@/src/components/party/WatchPartyIntroModal';
 import { partyContentFromItem } from '@/src/party/content';
 import { useWatchParty } from '@/src/hooks/useWatchParty';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 import type { RootStackScreenProps } from '@/src/navigation/types';
 
 const AnimatedBox = Animated.createAnimatedComponent(Box);
@@ -103,6 +104,7 @@ export const DetailScreen = ({
   route,
   navigation,
 }: RootStackScreenProps<'Detail'>) => {
+  const { t, isRTL } = useAppLanguage();
   const { item } = route.params;
   const isFocused = useIsFocused();
   const insets = useSafeAreaInsets();
@@ -997,7 +999,7 @@ export const DetailScreen = ({
               }
             >
               <ButtonIcon as={Play} className="text-background" />
-              <ButtonText className="text-background">Play</ButtonText>
+              <ButtonText className="text-background">{t('playLabel')}</ButtonText>
             </Button>
           )}
 
@@ -1019,7 +1021,7 @@ export const DetailScreen = ({
           {!!starring && (
             <Text size="sm" className="text-muted-foreground">
               <Text size="sm" className="text-muted-foreground">
-                Starring:{' '}
+                {t('starringLabel')}{' '}
               </Text>
               <Text size="sm" className="text-foreground">
                 {starring}
@@ -1032,7 +1034,7 @@ export const DetailScreen = ({
                   suppressHighlighting
                 >
                   {' '}
-                  ... more
+                  ... {t('moreLabel')}
                 </Text>
               ) : null}
             </Text>
@@ -1040,24 +1042,24 @@ export const DetailScreen = ({
 
           {!!creators && (
             <Text size="sm" className="text-muted-foreground">
-              {movie ? 'Director' : 'Creators'}:{' '}
+              {movie ? t('directorLabel') : t('creatorsLabel')}:{' '}
               <Text size="sm" className="text-foreground">
                 {creators}
               </Text>
             </Text>
           )}
 
-          <HStack className="mt-2 justify-around">
+          <HStack className={`mt-2 justify-around ${isRTL ? "flex-row-reverse" : ""}`}>
             <ActionIcon
               icon={isInList(item) ? Check : Plus}
-              label="My List"
+              label={t('myListLabel')}
               onPress={() => toggle(item)}
             />
-            <ActionIcon icon={Share2} label="Share" onPress={onShare} />
+            <ActionIcon icon={Share2} label={t('shareLabel')} onPress={onShare} />
             {partyEnabled && !coming.comingSoon && (
               <ActionIcon
                 icon={Users}
-                label="Watch party"
+                label={t('watchParty')}
                 onPress={() =>
                   partyRoom ? setPartyOpen(true) : setPartyIntroOpen(true)
                 }
@@ -1067,21 +1069,21 @@ export const DetailScreen = ({
         </VStack>
 
         {/* Tabs */}
-        <HStack space="lg" className="mt-6 border-b border-border px-4">
+        <HStack space="lg" className={`mt-6 border-b border-border px-4 ${isRTL ? "flex-row-reverse" : ""}`}>
           {!movie && (
             <TabButton
-              label="Episodes"
+              label={t('episodesTab')}
               active={tab === 'episodes'}
               onPress={() => setTab('episodes')}
             />
           )}
           <TabButton
-            label="Trailers & More"
+            label={t('trailersMoreTab')}
             active={tab === 'trailers'}
             onPress={() => setTab('trailers')}
           />
           <TabButton
-            label="More Like This"
+            label={t('moreLikeThisTab')}
             active={tab === 'similar'}
             onPress={() => setTab('similar')}
           />
@@ -1308,6 +1310,7 @@ export const MovieDownloadButton = ({
   onPlayLocal: () => void;
   onDelete: () => void;
 }) => {
+  const { t, isRTL } = useAppLanguage();
   // Idle — no job at all.
   if (!status) {
     return (
@@ -1323,7 +1326,7 @@ export const MovieDownloadButton = ({
           <ButtonIcon as={Download} className="text-secondary-foreground" />
         )}
         <ButtonText className="text-secondary-foreground">
-          {resolving ? 'Finding stream…' : 'Download'}
+          {resolving ? t('findingStreamLabel') : t('downloadTitle')}
         </ButtonText>
       </Button>
     );
@@ -1334,7 +1337,7 @@ export const MovieDownloadButton = ({
       <Button size="lg" className="w-full bg-secondary" isDisabled>
         <ButtonSpinner color="#E50914" />
         <ButtonText className="text-secondary-foreground">
-          Preparing download…
+          {t('preparingDownload')}
         </ButtonText>
       </Button>
     );
@@ -1350,7 +1353,7 @@ export const MovieDownloadButton = ({
       >
         <ButtonIcon as={Check} className="text-primary-foreground" />
         <ButtonText className="text-primary-foreground">
-          Downloaded — Play offline
+          {t('downloadedPlayOffline')}
         </ButtonText>
       </Button>
     );
@@ -1361,7 +1364,7 @@ export const MovieDownloadButton = ({
       <Button size="lg" className="w-full bg-secondary" onPress={onResume}>
         <ButtonIcon as={AlertCircle} className="text-destructive" />
         <ButtonText className="text-secondary-foreground">
-          Download failed — Retry
+          {t('downloadFailedRetry')}
         </ButtonText>
       </Button>
     );
@@ -1386,11 +1389,11 @@ export const MovieDownloadButton = ({
     >
       {/* Semantic progress fill behind the button contents. */}
       <Box
-        className="absolute bottom-0 left-0 top-0 bg-primary/25"
+        className={`absolute bottom-0 top-0 bg-primary/25 ${isRTL ? "right-0" : "left-0"}`}
         style={{ width: `${Math.max(2, Math.min(100, progress))}%` }}
         pointerEvents="none"
       />
-      <HStack space="sm" className="w-full items-center justify-center px-8">
+      <HStack space="sm" className={`w-full items-center justify-center px-8 ${isRTL ? "flex-row-reverse" : ""}`}>
         {isDownloading ? (
           <ButtonSpinner color="#E50914" />
         ) : (
@@ -1398,8 +1401,8 @@ export const MovieDownloadButton = ({
         )}
         <ButtonText className="text-secondary-foreground">
           {isDownloading
-            ? `Downloading ${progress}% — Pause`
-            : `Paused ${progress}% — Resume`}
+            ? `${t('downloading')} ${progress}% — ${t('pauseAction')}`
+            : `${t('paused')} ${progress}% — ${t('resumeAction')}`}
         </ButtonText>
       </HStack>
     </Button>

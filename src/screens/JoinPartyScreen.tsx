@@ -26,6 +26,7 @@ import { TMDBService } from '@/src/services/TMDBService';
 import { getTitle } from '@/src/types';
 import { TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
 import type { RootStackParamList, RootStackScreenProps } from '@/src/navigation/types';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
@@ -41,6 +42,7 @@ export const JoinPartyScreen = ({
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<Nav>();
   const isFocused = useIsFocused();
+  const { t, isRTL } = useAppLanguage();
   const { enabled, joinRoom, leaveRoom, displayName, setDisplayName } =
     useWatchParty();
   const [nameDraft, setNameDraft] = useState(displayName);
@@ -87,12 +89,12 @@ export const JoinPartyScreen = ({
   const goToPlayer = useCallback(
     async (rawCode: string, roomPassword?: string) => {
       if (!enabled) {
-        setError('Watch party is not configured on this build.');
+        setError(t('partyNotConfigured'));
         return;
       }
       const trimmed = rawCode.trim().toUpperCase();
       if (trimmed.length < 4) {
-        setError('Enter a room code.');
+        setError(t('enterRoomCode'));
         return;
       }
       setBusy(true);
@@ -126,12 +128,12 @@ export const JoinPartyScreen = ({
         });
       } catch (e) {
         leaveRoom();
-        setError(e instanceof Error ? e.message : 'Could not join room');
+        setError(e instanceof Error ? e.message : t('couldNotJoinRoom'));
       } finally {
         setBusy(false);
       }
     },
-    [enabled, joinRoom, leaveRoom, nameDraft, navigation, setDisplayName],
+    [enabled, joinRoom, leaveRoom, nameDraft, navigation, setDisplayName, t],
   );
 
   useEffect(() => {
@@ -144,17 +146,17 @@ export const JoinPartyScreen = ({
 
   return (
     <Box className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-      <HStack space="md" className="items-center px-4 py-3">
+      <HStack space="md" className={`items-center px-4 py-3 ${isRTL ? "flex-row-reverse" : ""}`}>
         <Focusable
           onPress={() => navigation.goBack()}
           hitSlop={12}
           className="rounded-full"
           focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
         >
-          <Icon as={ArrowLeft} size="xl" className="text-foreground" />
+          <Icon as={ArrowLeft} size="xl" className="text-foreground" style={isRTL ? { transform: [{ scaleX: -1 }] } : undefined} />
         </Focusable>
         <Heading size="xl" bold className="text-foreground">
-          Join watch party
+          {t('joinPartyTitle')}
         </Heading>
       </HStack>
 
@@ -167,19 +169,18 @@ export const JoinPartyScreen = ({
             <HStack space="sm" className="items-center">
               <Icon as={Users} className="text-primary" />
               <Text className="flex-1 text-muted-foreground">
-                Pick a live party or enter the code from the host. You will play
-                the same title on this device, in sync.
+{t('partyPickHint')}
               </Text>
             </HStack>
 
             <VStack space="sm">
               <Text size="sm" bold className="text-muted-foreground">
-                Live parties
+                {t('liveParties')}
               </Text>
               {rooms.length === 0 ? (
                 <Box className="rounded-xl border border-border bg-card px-4 py-6">
                   <Text size="sm" className="text-muted-foreground">
-                    No live parties — ask the host for a code.
+                    {t('noLiveParties')}
                   </Text>
                 </Box>
               ) : (
@@ -231,7 +232,7 @@ export const JoinPartyScreen = ({
                                 </Text>
                               ) : null}
                               <Text size="xs" className="text-muted-foreground">
-                                {room.paused ? 'Paused' : 'Playing'}
+                                {room.paused ? t('pausedState') : t('playingState')}
                               </Text>
                             </HStack>
                           </VStack>
@@ -262,16 +263,17 @@ export const JoinPartyScreen = ({
 
             <VStack space="xs">
               <Text size="sm" className="text-muted-foreground">
-                Your name
+                {t('yourName')}
               </Text>
               <Input>
                 <InputField
                   value={nameDraft}
                   onChangeText={setNameDraft}
-                  placeholder="Shown to others in the room"
+                  placeholder={t('shownInRoom')}
                   autoCorrect={false}
                   maxLength={PARTY_DISPLAY_NAME_MAX}
                   editable={!busy}
+                  style={{ textAlign: isRTL ? 'right' : 'left' }}
                 />
               </Input>
             </VStack>
@@ -294,7 +296,7 @@ export const JoinPartyScreen = ({
                 value={password}
                 onChangeText={setPassword}
                 placeholder={
-                  selected?.locked ? 'Required' : 'Password (if the host set one)'
+                  selected?.locked ? t('roomPasswordRequired') : t('roomPasswordOptional')
                 }
                 secureTextEntry
                 autoCorrect={false}
@@ -315,7 +317,7 @@ export const JoinPartyScreen = ({
               isDisabled={busy || !enabled}
             >
               {busy ? <ButtonSpinner /> : null}
-              <ButtonText>{busy ? 'Joining…' : 'Join'}</ButtonText>
+              <ButtonText>{busy ? t('joining') : t('join')}</ButtonText>
             </Button>
 
             {busy && (

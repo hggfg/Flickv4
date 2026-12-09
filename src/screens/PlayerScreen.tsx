@@ -50,6 +50,7 @@ import {
 import { resolveFirstAiredEpisode } from '@/src/hooks/useWatchNextRecommendation';
 import type { RootStackScreenProps } from '@/src/navigation/types';
 import { useWatchParty } from '@/src/hooks/useWatchParty';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 import {
   PARTY_URI_MAX,
   isPartyStreamUri,
@@ -100,6 +101,7 @@ export const PlayerScreen = ({
   // can watch exactly what the embed page is doing.
   const { scraperDebugEnabled } = usePlayerDebugSettings();
   const toast = useToast();
+  const { t } = useAppLanguage();
   const type: 'movie' | 'tv' = item.media_type === 'tv' ? 'tv' : 'movie';
 
   // Episode-switching state: lifted here so the drawer can drive re-scraping
@@ -280,9 +282,9 @@ export const PlayerScreen = ({
         duration: 3500,
         render: ({ id }) => (
           <Toast nativeID={id} action="info" variant="solid">
-            <ToastTitle>Playing downloaded copy</ToastTitle>
+            <ToastTitle>{t('playingDownloadedCopy')}</ToastTitle>
             <ToastDescription>
-              Using your offline download to save data.
+              {t('offlineDataSaving')}
             </ToastDescription>
           </Toast>
         ),
@@ -302,6 +304,7 @@ export const PlayerScreen = ({
     season,
     episode,
     toast,
+    t,
   ]);
 
   useEffect(() => {
@@ -904,8 +907,8 @@ export const PlayerScreen = ({
         >
           <Text size="xs" className="text-muted-foreground">
             {debugStreamFound
-              ? 'Stream found — playing in WebView (debug)'
-              : `Finding stream… (debug, no timeout)${triedServerIds.size ? ` — trying ${activeServer.name}` : ''}`}
+              ? t('streamFoundDebug')
+              : `${t('findingStreamDebug')}${triedServerIds.size ? ` — ${t('tryingLabel')} ${activeServer.name}` : ''}`}
           </Text>
         </Center>
       ) : (
@@ -913,10 +916,10 @@ export const PlayerScreen = ({
           <Spinner size="large" color="#E50914" />
           <Text className="mt-4 text-muted-foreground">
             {tryingStreamflixSource
-              ? `Trying ${tryingStreamflixSource.name}…`
+              ? t('tryingSource').replace('{source}', tryingStreamflixSource.name)
               : triedServerIds.size
-                ? `Trying ${activeServer.name}…`
-                : 'Finding stream…'}
+                ? t('tryingServer').replace('{server}', activeServer.name)
+                : t('findingStreamLabel')}
           </Text>
         </Center>
       )}

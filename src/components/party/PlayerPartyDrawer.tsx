@@ -10,6 +10,7 @@ import { Focusable } from '@/src/components/Focusable';
 import type { PartyRtcApi } from '@/src/hooks/usePartyRtc';
 import type { PartyRoom } from '@/src/party/protocol';
 import { isTV, TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 
 interface PlayerPartyDrawerProps {
   visible: boolean;
@@ -32,6 +33,7 @@ export const PlayerPartyDrawer = ({
   onLeave,
   onClose,
 }: PlayerPartyDrawerProps) => {
+  const { t, isRTL } = useAppLanguage();
   if (!visible) return null;
 
   const waiting = room.members.filter((m) => m.buffering);
@@ -41,10 +43,10 @@ export const PlayerPartyDrawer = ({
       <Pressable style={StyleSheet.absoluteFill} onPress={onClose}>
         <Box className="h-full w-full bg-background/70" />
       </Pressable>
-      <Box className="absolute bottom-0 right-0 top-0 w-[45%] bg-card">
-        <HStack className="items-center justify-between px-4 py-3">
+      <Box className={`absolute bottom-0 top-0 w-[45%] bg-card ${isRTL ? "left-0" : "right-0"}`}>
+        <HStack className={`items-center justify-between px-4 py-3 ${isRTL ? "flex-row-reverse" : ""}`}>
           <Heading size="md" bold className="text-foreground">
-            Party {room.code}
+            {t('partyLabel')} {room.code}
           </Heading>
           <Focusable
             onPress={onClose}
@@ -57,23 +59,23 @@ export const PlayerPartyDrawer = ({
         <ScrollView className="flex-1 px-4 pb-6">
           <Text size="sm" className="mb-3 text-muted-foreground">
             {role === 'host'
-              ? 'You control playback. Guests follow this device.'
-              : 'Host controls playback on this device.'}
+              ? t('hostPlaybackHint')
+              : t('guestPlaybackHint')}
           </Text>
           {!room.members.some((m) => m.id === room.hostId || m.role === 'host') && (
             <Text size="sm" className="mb-3 text-destructive">
-              Host is away
+              {t('hostAway')}
             </Text>
           )}
           {waiting.length > 0 && (
             <Text size="sm" className="mb-3 text-primary">
-              Waiting for {waiting.map((m) => m.displayName).join(', ')}
+              {t('waitingForMembers').replace('{names}', waiting.map((m) => m.displayName).join(', '))}
             </Text>
           )}
           {rtc.available && !isTV ? (
             <VStack space="sm" className="mb-4">
               <Text size="sm" bold className="text-foreground">
-                Video call
+                {t('videoCall')}
               </Text>
               <Focusable
                 onPress={() => {
@@ -83,13 +85,13 @@ export const PlayerPartyDrawer = ({
                 className="items-center rounded-md bg-primary/20 px-4 py-3"
                 focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
               >
-                <HStack space="sm" className="items-center">
+                <HStack space="sm" className={`items-center ${isRTL ? "flex-row-reverse" : ""}`}>
                   <Icon
                     as={rtc.joined ? VideoOff : Video}
                     className="text-foreground"
                   />
                   <Text className="font-semibold text-foreground">
-                    {rtc.joined ? 'Leave camera' : 'Join camera'}
+                    {rtc.joined ? t('leaveCamera') : t('joinCamera')}
                   </Text>
                 </HStack>
               </Focusable>
@@ -99,20 +101,20 @@ export const PlayerPartyDrawer = ({
                 </Text>
               ) : null}
               {rtc.joined ? (
-                <HStack space="sm">
+                <HStack space="sm" className={isRTL ? "flex-row-reverse" : ""}>
                   <Focusable
                     onPress={rtc.toggleMute}
                     className="min-w-0 flex-1 items-center rounded-md bg-primary/10 px-3 py-2"
                     focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
                   >
-                    <HStack space="xs" className="items-center">
+                    <HStack space="xs" className={`items-center ${isRTL ? "flex-row-reverse" : ""}`}>
                       <Icon
                         as={rtc.muted ? MicOff : Mic}
                         size="sm"
                         className="text-foreground"
                       />
                       <Text size="xs" className="text-foreground">
-                        {rtc.muted ? 'Unmute' : 'Mute'}
+                        {rtc.muted ? t('unmute') : t('mute')}
                       </Text>
                     </HStack>
                   </Focusable>
@@ -121,14 +123,14 @@ export const PlayerPartyDrawer = ({
                     className="min-w-0 flex-1 items-center rounded-md bg-primary/10 px-3 py-2"
                     focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
                   >
-                    <HStack space="xs" className="items-center">
+                    <HStack space="xs" className={`items-center ${isRTL ? "flex-row-reverse" : ""}`}>
                       <Icon
                         as={rtc.camOff ? VideoOff : Video}
                         size="sm"
                         className="text-foreground"
                       />
                       <Text size="xs" className="text-foreground">
-                        {rtc.camOff ? 'Cam on' : 'Cam off'}
+                        {rtc.camOff ? t('cameraOn') : t('cameraOff')}
                       </Text>
                     </HStack>
                   </Focusable>
@@ -144,7 +146,7 @@ export const PlayerPartyDrawer = ({
                         className="text-foreground"
                       />
                       <Text size="xs" className="text-foreground">
-                        {tilesHidden ? 'Show' : 'Hide'}
+                        {tilesHidden ? t('showTiles') : t('hideTiles')}
                       </Text>
                     </HStack>
                   </Focusable>
@@ -162,10 +164,10 @@ export const PlayerPartyDrawer = ({
                   {m.displayName}
                 </Text>
                 <Text size="xs" className="text-muted-foreground">
-                  {m.role}
-                  {m.kind === 'companion' ? ' · web' : ''}
-                  {m.buffering ? ' · buffering' : ''}
-                  {room.rtcMemberIds?.includes(m.id) ? ' · camera' : ''}
+                  {m.role === 'host' ? t('hostRole') : t('guestRole')}
+                  {m.kind === 'companion' ? ` · ${t('webLabel')}` : ''}
+                  {m.buffering ? ` · ${t('bufferingLabel')}` : ''}
+                  {room.rtcMemberIds?.includes(m.id) ? ` · ${t('cameraLabel')}` : ''}
                 </Text>
               </Box>
             ))}
@@ -176,7 +178,7 @@ export const PlayerPartyDrawer = ({
             focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
           >
             <Text className="font-semibold text-primary-foreground">
-              Leave party
+              {t('leaveParty')}
             </Text>
           </Focusable>
         </ScrollView>

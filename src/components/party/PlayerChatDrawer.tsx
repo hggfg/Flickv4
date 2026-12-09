@@ -10,6 +10,7 @@ import { Input, InputField } from '@/components/ui/input';
 import { Focusable } from '@/src/components/Focusable';
 import type { PartyChatLine } from '@/src/party/protocol';
 import { TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 
 interface PlayerChatDrawerProps {
   visible: boolean;
@@ -24,6 +25,7 @@ export const PlayerChatDrawer = ({
   onSend,
   onClose,
 }: PlayerChatDrawerProps) => {
+  const { t, isRTL } = useAppLanguage();
   const [draft, setDraft] = useState('');
   if (!visible) return null;
 
@@ -39,10 +41,10 @@ export const PlayerChatDrawer = ({
       <Pressable style={StyleSheet.absoluteFill} onPress={onClose}>
         <Box className="h-full w-full bg-background/70" />
       </Pressable>
-      <Box className="absolute bottom-0 right-0 top-0 w-[45%] bg-card">
-        <HStack className="items-center justify-between px-4 py-3">
+      <Box className={`absolute bottom-0 top-0 w-[45%] bg-card ${isRTL ? "left-0" : "right-0"}`}>
+        <HStack className={`items-center justify-between px-4 py-3 ${isRTL ? "flex-row-reverse" : ""}`}>
           <Heading size="md" bold className="text-foreground">
-            Chat
+            {t('chatTitle')}
           </Heading>
           <Focusable
             onPress={onClose}
@@ -53,19 +55,19 @@ export const PlayerChatDrawer = ({
           </Focusable>
         </HStack>
         <ScrollView className="flex-1 px-4">
-          <Text size="sm" className="mb-3 text-muted-foreground">
-            Messages stay in this room.
+          <Text size="sm" className={`mb-3 text-muted-foreground ${isRTL ? "text-right" : "text-left"}`}>
+            {t('chatRoomOnly')}
           </Text>
           {chat.length === 0 ? (
             <Text size="xs" className="text-muted-foreground">
-              No messages yet.
+              {t('noMessagesYet')}
             </Text>
           ) : (
             chat.map((line, i) => (
               <Text
                 key={`${line.from}-${i}`}
                 size="sm"
-                className="mb-1 text-foreground"
+                className={`mb-1 text-foreground ${isRTL ? "text-right" : "text-left"}`}
               >
                 <Text size="sm" bold className="text-foreground">
                   {line.from}
@@ -75,13 +77,13 @@ export const PlayerChatDrawer = ({
             ))
           )}
         </ScrollView>
-        <HStack space="sm" className="items-center px-4 py-3">
+        <HStack space="sm" className={`items-center px-4 py-3 ${isRTL ? "flex-row-reverse" : ""}`}>
           <Box className="flex-1">
             <Input>
               <InputField
                 value={draft}
                 onChangeText={setDraft}
-                placeholder="Say something"
+                placeholder={t("chatPlaceholder")}
                 maxLength={200}
                 onSubmitEditing={sendDraft}
                 returnKeyType="send"
@@ -93,7 +95,7 @@ export const PlayerChatDrawer = ({
             className="items-center rounded-md bg-foreground px-4 py-2"
             focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
           >
-            <Text className="font-semibold text-background">Send</Text>
+            <Text className="font-semibold text-background">{t("sendAction")}</Text>
           </Focusable>
         </HStack>
       </Box>

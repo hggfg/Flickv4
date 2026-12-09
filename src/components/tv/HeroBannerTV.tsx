@@ -16,6 +16,7 @@ import { useTitleLogo } from '@/src/hooks/useTitleLogo';
 import { getTitle, type MediaItem } from '@/src/types';
 import type { TVSideNavHandle } from '@/src/components/tv/TVSideNav';
 import { TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 
 interface HeroBannerTVProps {
   item: MediaItem;
@@ -43,6 +44,7 @@ export const HeroBannerTV = ({
   comingSoonLabel,
   sidebarRef,
 }: HeroBannerTVProps) => {
+  const { t, isRTL } = useAppLanguage();
   const backdrop = TMDBService.getImageUrl(
     item.backdrop_path ?? item.poster_path,
     'w780',
@@ -84,7 +86,7 @@ export const HeroBannerTV = ({
         />
         <VStack
           space="md"
-          style={{ paddingHorizontal: 48, paddingBottom: 56, maxWidth: 720 }}
+          style={{ paddingHorizontal: 48, paddingBottom: 56, maxWidth: 720, alignItems: isRTL ? 'flex-end' : 'flex-start' }}
         >
           {logoUrl ? (
             <Image
@@ -92,7 +94,7 @@ export const HeroBannerTV = ({
               alt={getTitle(item)}
               resizeMode="contain"
               className="h-28 w-full"
-              style={{ alignSelf: 'flex-start' }}
+              style={{ alignSelf: isRTL ? 'flex-end' : 'flex-start' }}
             />
           ) : (
             <Heading
@@ -106,15 +108,15 @@ export const HeroBannerTV = ({
           )}
           <Text
             size="md"
-            className="text-muted-foreground"
+            className={`text-muted-foreground ${isRTL ? "text-right" : "text-left"}`}
             numberOfLines={3}
           >
             {item.overview}
           </Text>
-          <HStack space="md" className="mt-2 items-center">
+          <HStack space="md" className={`mt-2 items-center ${isRTL ? "flex-row-reverse" : ""}`}>
             {comingSoonLabel ? (
               <Box className="w-56 items-center justify-center rounded-md bg-secondary/60 px-6 py-3">
-                <HStack space="sm" className="items-center justify-center">
+                <HStack space="sm" className={`items-center justify-center ${isRTL ? "flex-row-reverse" : ""}`}>
                   <Icon
                     as={CalendarClock}
                     className="text-secondary-foreground"
@@ -134,7 +136,7 @@ export const HeroBannerTV = ({
               >
                 <HStack space="sm" className="items-center justify-center">
                   <Icon as={Play} className="text-black" />
-                  <Text className="font-semibold text-black">Play</Text>
+                  <Text className="font-semibold text-black">{t("playLabel")}</Text>
                 </HStack>
               </Focusable>
             )}

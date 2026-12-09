@@ -14,6 +14,7 @@ import { useTitleLogo } from '@/src/hooks/useTitleLogo';
 import { getTitle, type MediaItem } from '@/src/types';
 import type { DeviceKind } from '@/src/utils/responsive';
 import { TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 
 interface HeroBannerProps {
   item: MediaItem;
@@ -41,6 +42,7 @@ export const HeroBanner = ({
   onPress,
   comingSoonLabel,
 }: HeroBannerProps) => {
+  const { t, isRTL } = useAppLanguage();
   const backdrop = TMDBService.getImageUrl(
     item.backdrop_path ?? item.poster_path,
     'w780',
@@ -81,17 +83,17 @@ export const HeroBanner = ({
           )}
           <Text
             size="sm"
-            className="text-center text-muted-foreground"
+            className={`text-muted-foreground ${isRTL ? "text-right" : "text-left"}`}
             numberOfLines={2}
           >
             {item.overview}
           </Text>
-          <HStack space="md" className="mt-2 items-center">
+          <HStack space="md" className={`mt-2 items-center ${isRTL ? "flex-row-reverse" : ""}`}>
             {comingSoonLabel ? (
               // Non-interactive stand-in: nothing to play yet. Keeps the row
               // visually balanced with the Play button it replaces.
               <Box className="w-50 items-center justify-center rounded-md bg-secondary/60 px-6 py-3">
-                <HStack space="sm" className="items-center justify-center">
+                <HStack space="sm" className={`items-center justify-center ${isRTL ? "flex-row-reverse" : ""}`}>
                   <Icon
                     as={CalendarClock}
                     className="text-secondary-foreground"
@@ -110,7 +112,7 @@ export const HeroBanner = ({
               >
                 <HStack space="sm" className="items-center justify-center">
                   <Icon as={Play} className="text-black" />
-                  <Text className="font-semibold text-black">Play</Text>
+                  <Text className="font-semibold text-black">{t("playLabel")}</Text>
                 </HStack>
               </Focusable>
             )}

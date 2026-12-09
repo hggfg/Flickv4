@@ -86,6 +86,7 @@ import { WyzieService } from '@/src/services/WyzieService';
 import type { LocalDownloadedSubtitle } from '@/src/services/DownloadService';
 import type { Episode, MediaItem } from '@/src/types';
 import { isTV } from '@/src/utils/tv';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 
 interface PlayerCoreProps {
   source: ReactVideoSource;
@@ -189,6 +190,7 @@ export const PlayerCore = ({
   isLocalDownload = false,
   onPlayRecommendation,
 }: PlayerCoreProps) => {
+  const { t } = useAppLanguage();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const isFocused = useIsFocused();
   const { servers, activeServer } = useServers();
@@ -893,7 +895,7 @@ export const PlayerCore = ({
         err?.localizedDescription ||
           err?.errorString ||
           err?.error ||
-          'The source could not be loaded.',
+          t('sourceCouldNotBeLoaded'),
       );
       // Let `PlayerScreen` fail over to another server — this inline error
       // card gets unmounted anyway once it nulls `source` and remounts a
@@ -1241,10 +1243,10 @@ export const PlayerCore = ({
           pointerEvents="none"
         >
           <Text className="text-center text-foreground" bold>
-            Unable to play this video
+            {t('unablePlayVideo')}
           </Text>
           <Text size="sm" className="mt-2 text-center text-muted-foreground">
-            {errorMessage ?? 'The source could not be loaded.'}
+            {errorMessage ?? t('sourceCouldNotBeLoaded')}
           </Text>
         </Center>
       )}

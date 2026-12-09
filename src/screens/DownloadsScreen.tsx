@@ -30,26 +30,27 @@ import { TMDBService } from '@/src/services/TMDBService';
 import { getTitle, type MediaItem } from '@/src/types';
 import type { RootStackParamList } from '@/src/navigation/types';
 import { TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
-const statusLabel = (job: DownloadJob): string => {
+const statusLabel = (job: DownloadJob, t: (key: any) => string): string => {
   switch (job.status) {
     case 'queued':
-      return 'Queued';
+      return t('queued');
     case 'resolving':
-      return 'Finding stream…';
+      return t('findingStream');
     case 'downloading':
       if (job.totalSegments > 1) {
-        return `Downloading ${job.completedSegments}/${job.totalSegments} segments`;
+        return t('downloadingSegments').replace('{done}', String(job.completedSegments)).replace('{total}', String(job.totalSegments));
       }
-      return 'Downloading';
+      return t('downloading');
     case 'paused':
-      return 'Paused';
+      return t('paused');
     case 'completed':
-      return 'Ready to play';
+      return t('readyToPlay');
     case 'failed':
-      return `Failed: ${job.error ?? 'unknown error'}`;
+      return `${t('failed')}: ${job.error ?? t('unknownError')}`;
   }
 };
 
@@ -137,7 +138,7 @@ const groupJobs = (jobs: DownloadJob[]): Entry[] => {
 /**
  * Roll episode statuses into a compact summary line for the collapsed card.
  */
-const summarizeEpisodes = (episodes: DownloadJob[]): string => {
+const summarizeEpisodes = (episodes: DownloadJob[], t: (key: any) => string): string => {
   const buckets = { downloading: 0, ready: 0, paused: 0, failed: 0, queued: 0 };
   for (const ep of episodes) {
     if (ep.status === 'completed') buckets.ready += 1;
@@ -148,15 +149,16 @@ const summarizeEpisodes = (episodes: DownloadJob[]): string => {
     else buckets.queued += 1;
   }
   const parts: string[] = [];
-  if (buckets.downloading) parts.push(`${buckets.downloading} downloading`);
-  if (buckets.ready) parts.push(`${buckets.ready} ready`);
-  if (buckets.paused) parts.push(`${buckets.paused} paused`);
-  if (buckets.failed) parts.push(`${buckets.failed} failed`);
-  if (buckets.queued) parts.push(`${buckets.queued} queued`);
+  if (buckets.downloading) parts.push(`${buckets.downloading} ${t('downloadingSummary')}`);
+  if (buckets.ready) parts.push(`${buckets.ready} ${t('readySummary')}`);
+  if (buckets.paused) parts.push(`${buckets.paused} ${t('pausedSummary')}`);
+  if (buckets.failed) parts.push(`${buckets.failed} ${t('failedSummary')}`);
+  if (buckets.queued) parts.push(`${buckets.queued} ${t('queuedSummary')}`);
   return parts.join(' · ');
 };
 
 export const DownloadsScreen = () => {
+  const { t } = useAppLanguage();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<Nav>();
   const { jobs, pause, resume, remove } = useDownloads();
@@ -198,14 +200,13 @@ export const DownloadsScreen = () => {
   return (
     <Box className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
       <Heading size="2xl" bold className="mb-4 mt-4 px-4 text-foreground">
-        Downloads
+        {t('downloads')}
       </Heading>
 
       {entries.length === 0 ? (
         <Center className="flex-1 px-8">
           <Text className="text-center text-muted-foreground">
-            No downloads yet. Tap Download on a movie or an episode to save it
-            here for offline playback.
+            {t('downloadsEmpty')}
           </Text>
         </Center>
       ) : (
@@ -237,13 +238,13 @@ export const DownloadsScreen = () => {
 
       <ConfirmDialog
         visible={pendingDelete != null}
-        title="Delete download?"
+        title={t('deleteDownload')}
         message={
           pendingDelete
-            ? `Remove "${pendingDelete.title}" from your device? This frees up ${formatBytes(pendingDelete.bytesWritten)}.`
+            ? t('removeDownloadMessage').replace('{title}', pendingDelete.title).replace('{size}', formatBytes(pendingDelete.bytesWritten))
             : ''
         }
-        confirmLabel="Delete"
+        confirmLabel={t('delete')}
         destructive
         onConfirm={() => {
           if (pendingDelete) void remove(pendingDelete.id);
@@ -276,7 +277,8 @@ const DownloadGroupCard = ({
     (sum, ep) => sum + (ep.bytesWritten || 0),
     0,
   );
-  const summary = summarizeEpisodes(entry.episodes);
+  const { t } = useAppLanguage();
+  const summary = summarizeEpisodes(entry.episodes, t);
   const showTitle = getTitle(entry.item);
 
   return (
@@ -302,8 +304,7 @@ const DownloadGroupCard = ({
               {showTitle}
             </Heading>
             <Text size="xs" className="text-muted-foreground">
-              {entry.episodes.length} episode
-              {entry.episodes.length === 1 ? '' : 's'} · {formatBytes(totalBytes)}
+              {entry.episodes.length} {entry.episodes.length === 1 ? t('episode') : t('episodes')} · {formatBytes(totalBytes)}
             </Text>
             {summary ? (
               <Text size="xs" className="mt-0.5 text-muted-foreground">
@@ -351,6 +352,7 @@ const EpisodeRow = ({
   onDelete: () => void;
   onPlay: () => void;
 }) => {
+  const { t } = useAppLanguage();
   const progress =
     job.totalSegments > 0
       ? (job.completedSegments / job.totalSegments) * 100
@@ -381,7 +383,7 @@ const EpisodeRow = ({
           {job.serverName ? ` · ${job.serverName}` : ''} · {sizeLabel(job)}
         </Text>
         <Text size="xs" className="mt-0.5 text-muted-foreground" numberOfLines={1}>
-          {statusLabel(job)}
+          {statusLabel(job, t)}
         </Text>
         {job.status === 'downloading' || job.status === 'paused' ? (
           <Box className="mt-2 h-1 w-full rounded-full bg-background">
@@ -445,6 +447,7 @@ const DownloadRow = ({
   onDelete: () => void;
   onPlay: () => void;
 }) => {
+  const { t } = useAppLanguage();
   const poster = TMDBService.getImageUrl(job.item.poster_path, 'w300');
   const progress =
     job.totalSegments > 0
@@ -482,7 +485,7 @@ const DownloadRow = ({
           {job.serverName ? ` · ${job.serverName}` : ''} · {sizeLabel(job)}
           </Text>
           <Text size="xs" className="mt-0.5 text-muted-foreground">
-            {statusLabel(job)}
+            {statusLabel(job, t)}
           </Text>
 
           {job.status === 'downloading' || job.status === 'paused' ? (

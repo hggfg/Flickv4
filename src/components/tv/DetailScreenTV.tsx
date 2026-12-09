@@ -41,6 +41,7 @@ import type { ComingSoonResult } from '@/src/utils/comingSoon';
 import type { DownloadJob } from '@/src/services/DownloadService';
 import { getGridColumns } from '@/src/utils/responsive';
 import { TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 import {
   getTitle,
   type CastMember,
@@ -141,6 +142,7 @@ export const DetailScreenTV = ({
   onLoadMoreSimilar,
   onPressSimilar,
 }: DetailScreenTVProps) => {
+  const { t, isRTL } = useAppLanguage();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const heroHeight = height * 0.5;
@@ -206,7 +208,7 @@ export const DetailScreenTV = ({
                   alt={getTitle(item)}
                   resizeMode="contain"
                   className="h-24 w-full"
-                  style={{ alignSelf: 'flex-start' }}
+                  style={{ alignSelf: isRTL ? 'flex-end' : 'flex-start' }}
                 />
               ) : (
                 <Heading size="4xl" bold className="text-foreground" numberOfLines={2}>
@@ -214,7 +216,7 @@ export const DetailScreenTV = ({
                 </Heading>
               )}
 
-              <HStack space="sm" className="items-center">
+              <HStack space="sm" className={`items-center ${isRTL ? "flex-row-reverse" : ""}`}>
                 {!!year && (
                   <Text size="md" className="text-muted-foreground">
                     {year}
@@ -237,7 +239,7 @@ export const DetailScreenTV = ({
 
         {/* Actions + metadata */}
         <VStack space="lg" style={{ paddingHorizontal: contentPadding }} className="mt-6">
-          <HStack space="md" className="items-center">
+          <HStack space="md" className={`items-center ${isRTL ? "flex-row-reverse" : ""}`}>
             {coming.comingSoon ? (
               <Button size="lg" className="w-64 bg-secondary" isDisabled>
                 <ButtonIcon as={CalendarClock} className="text-secondary-foreground" />
@@ -263,7 +265,7 @@ export const DetailScreenTV = ({
                 }
               >
                 <ButtonIcon as={Play} className="text-background" />
-                <ButtonText className="text-background">Play</ButtonText>
+                <ButtonText className="text-background">{t('playLabel')}</ButtonText>
               </Button>
             )}
 
@@ -284,22 +286,22 @@ export const DetailScreenTV = ({
 
             <ActionIcon
               icon={isInList(item) ? Check : Plus}
-              label="My List"
+              label={t('myListLabel')}
               onPress={() => onToggleList(item)}
             />
-            <ActionIcon icon={Share2} label="Share" onPress={onShare} />
+            <ActionIcon icon={Share2} label={t('shareLabel')} onPress={onShare} />
             {onStartParty && (
-              <ActionIcon icon={Users} label="Watch party" onPress={onStartParty} />
+              <ActionIcon icon={Users} label={t('watchParty')} onPress={onStartParty} />
             )}
           </HStack>
 
           <VStack space="sm" style={{ maxWidth: 720 }}>
-            <Text className="text-foreground">{item.overview}</Text>
+            <Text className={`text-foreground ${isRTL ? "text-right" : "text-left"}`}>{item.overview}</Text>
 
             {!!starring && (
               <Text size="sm" className="text-muted-foreground">
                 <Text size="sm" className="text-muted-foreground">
-                  Starring:{' '}
+                  {t('starringLabel')}{' '}
                 </Text>
                 <Text size="sm" className="text-foreground">
                   {starring}
@@ -309,7 +311,7 @@ export const DetailScreenTV = ({
 
             {!!creators && (
               <Text size="sm" className="text-muted-foreground">
-                {movie ? 'Director' : 'Creators'}:{' '}
+                {movie ? t('directorLabel') : t('creatorsLabel')}:{' '}
                 <Text size="sm" className="text-foreground">
                   {creators}
                 </Text>
@@ -321,18 +323,18 @@ export const DetailScreenTV = ({
         {/* Tabs */}
         <HStack
           space="xl"
-          className="mt-8 border-b border-border"
+          className={`mt-8 border-b border-border ${isRTL ? "flex-row-reverse" : ""}`}
           style={{ paddingHorizontal: contentPadding }}
         >
           {!movie && (
             <TabButton
-              label="Episodes"
+              label={t('episodesTab')}
               active={tab === 'episodes'}
               onPress={() => setTab('episodes')}
             />
           )}
           <TabButton
-            label="More Like This"
+            label={t('moreLikeThisTab')}
             active={tab === 'similar'}
             onPress={() => setTab('similar')}
           />

@@ -14,33 +14,34 @@ import {
   useVideoAspect,
 } from '@/src/hooks/useVideoAspect';
 import { TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 
 export const VideoAspectSettingsScreen = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   const { aspect, setAspect } = useVideoAspect();
+  const { t, isRTL } = useAppLanguage();
 
   return (
     <Box className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-      <HStack space="md" className="items-center px-4 py-3">
+      <HStack space="md" className={`items-center px-4 py-3 ${isRTL ? "flex-row-reverse" : ""}`}>
         <Focusable
           onPress={() => navigation.goBack()}
           hitSlop={12}
           className="rounded-full"
           focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
         >
-          <Icon as={ArrowLeft} size="xl" className="text-foreground" />
+          <Icon as={ArrowLeft} size="xl" className="text-foreground" style={isRTL ? { transform: [{ scaleX: -1 }] } : undefined} />
         </Focusable>
         <Heading size="xl" bold className="text-foreground">
-          Video aspect
+          {t('videoAspect')}
         </Heading>
       </HStack>
 
       <ScrollView className="flex-1 px-4">
         <VStack space="md" className="pb-10">
           <Text className="text-muted-foreground">
-            How the video is scaled inside the player. You can also change this
-            per-video from the player controls.
+{t('videoAspectDescription')}
           </Text>
 
           <VStack space="sm">
@@ -62,10 +63,10 @@ export const VideoAspectSettingsScreen = () => {
                             : 'text-foreground'
                         }
                       >
-                        {opt.label}
+                        {t(opt.value === 'contain' ? 'aspectContain' : opt.value === 'cover' ? 'aspectCover' : 'aspectFill')}
                       </Text>
                       <Text size="xs" className="text-muted-foreground">
-                        {opt.hint}
+                        {t(opt.value === 'contain' ? 'aspectContainHint' : opt.value === 'cover' ? 'aspectCoverHint' : 'aspectFillHint')}
                       </Text>
                     </VStack>
                     {active && (

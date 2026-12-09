@@ -49,6 +49,7 @@ import {
 } from '@/src/services/FlixQuestService';
 import { isRestResolverServer } from '@/src/services/playbackHeaders';
 import { TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 
 // A well-known, always-available TMDB movie used purely as a probe when
 // testing a server — "Test" only needs to confirm the server's pattern +
@@ -60,14 +61,15 @@ const TEST_TMDB_ID = 27205;
 const TEST_IMDB_ID = 'tt1375666';
 const TEST_TITLE = 'Inception';
 
-const formatScraperTimeout = (seconds: number): string =>
-  seconds <= 0 ? 'No timeout' : `${seconds}s timeout`;
+const formatScraperTimeout = (seconds: number, noTimeoutLabel: string): string =>
+  seconds <= 0 ? noTimeoutLabel : `${seconds}s timeout`;
 
 export const ServerSettingsScreen = () => {
   const navigation = useNavigation();
   const { servers, activeId, addServer, updateServer, removeServer, setActive } =
     useServers();
   const toast = useToast();
+  const { t, isRTL } = useAppLanguage();
 
   // Add/edit now happens in its own modal (`ServerFormModal`) — `null`
   // server means "add", otherwise it prefills and edits that server.
@@ -103,40 +105,40 @@ export const ServerSettingsScreen = () => {
 
   const onTestSuccess = useCallback(
     (_data: ExtractedStream) => {
-      const label = testTarget?.name ?? 'Server';
+      const label = testTarget?.name ?? t('server');
       finishTest();
       toast.show({
         placement: 'top',
         duration: 3500,
         render: ({ id }) => (
           <Toast nativeID={id} action="success" variant="solid">
-            <ToastTitle>{`${label} works`}</ToastTitle>
+            <ToastTitle>{`${label} ${t('serverWorks')}`}</ToastTitle>
             <ToastDescription>
-              Resolved a test stream successfully.
+              {t('testServerSuccess')}
             </ToastDescription>
           </Toast>
         ),
       });
     },
-    [testTarget, finishTest, toast],
+    [testTarget, finishTest, toast, t],
   );
 
   const onTestError = useCallback(
     (message: string) => {
-      const label = testTarget?.name ?? 'Server';
+      const label = testTarget?.name ?? t('server');
       finishTest();
       toast.show({
         placement: 'top',
         duration: 4500,
         render: ({ id }) => (
           <Toast nativeID={id} action="error" variant="solid">
-            <ToastTitle>{`${label} test failed`}</ToastTitle>
+            <ToastTitle>{`${label} ${t('testFailed')}`}</ToastTitle>
             <ToastDescription>{message}</ToastDescription>
           </Toast>
         ),
       });
     },
-    [testTarget, finishTest, toast],
+    [testTarget, finishTest, toast, t],
   );
 
   const runTest = useCallback(
@@ -171,13 +173,13 @@ export const ServerSettingsScreen = () => {
                 >
                   <ToastTitle>
                     {resolved
-                      ? `${server.name} works`
-                      : `${server.name} test failed`}
+                      ? `${server.name} ${t('serverWorks')}`
+                      : `${server.name} ${t('serverTestFailed')}`}
                   </ToastTitle>
                   <ToastDescription>
                     {resolved
-                      ? 'Resolved a test stream successfully.'
-                      : 'No stream found'}
+                      ? t('testServerSuccess')
+                      : t('testServerNoStream')}
                   </ToastDescription>
                 </Toast>
               ),
@@ -190,9 +192,9 @@ export const ServerSettingsScreen = () => {
               duration: 4500,
               render: ({ id: toastId }) => (
                 <Toast nativeID={toastId} action="error" variant="solid">
-                  <ToastTitle>{`${server.name} test failed`}</ToastTitle>
+                  <ToastTitle>{`${server.name} ${t('serverTestFailed')}`}</ToastTitle>
                   <ToastDescription>
-                    {e instanceof Error ? e.message : 'Test failed'}
+                    {e instanceof Error ? e.message : t('testFailed')}
                   </ToastDescription>
                 </Toast>
               ),
@@ -201,7 +203,7 @@ export const ServerSettingsScreen = () => {
         return;
       }
     },
-    [testingId, finishTest, toast],
+    [testingId, finishTest, toast, t],
   );
 
   return (
@@ -209,17 +211,17 @@ export const ServerSettingsScreen = () => {
     // so the header/content never sit under them.
     <SafeAreaView style={styles.flex1}>
       <Box className="flex-1 bg-background">
-        <HStack space="md" className="items-center px-4 py-3">
+        <HStack space="md" className={`items-center px-4 py-3 ${isRTL ? "flex-row-reverse" : ""}`}>
           <Focusable
             onPress={() => navigation.goBack()}
             hitSlop={12}
             className="rounded-full"
             focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
           >
-            <Icon as={ArrowLeft} size="xl" className="text-foreground" />
+            <Icon as={ArrowLeft} size="xl" className="text-foreground" style={isRTL ? { transform: [{ scaleX: -1 }] } : undefined} />
           </Focusable>
           <Heading size="xl" bold className="text-foreground">
-            Playback server
+            {t('playbackServer')}
           </Heading>
         </HStack>
 
@@ -228,21 +230,19 @@ export const ServerSettingsScreen = () => {
           contentContainerStyle={{ paddingBottom: 40 }}
         >
           <Text size="sm" className="mb-4 text-muted-foreground">
-            Streams are resolved from the selected server using
+            {t('serverPatternIntro')}
             {'  '}
             <Text size="sm" className="text-foreground">
               {'{url}/{type}/{tmdbId}'}
             </Text>
             {'  '}
-            for movies and
+            {t('serverPatternMovies')}
             {'  '}
             <Text size="sm" className="text-foreground">
               {'{url}/{type}/{tmdbId}/{season}/{episode}'}
             </Text>
             {'  '}
-            for TV shows by default. Custom servers below can override
-            either pattern, and what &quot;movie&quot;/&quot;tv&quot; are
-            called in the URL.
+            {t('serverPatternTv')}
           </Text>
 
           <VStack space="sm" className="mb-4">
@@ -270,7 +270,7 @@ export const ServerSettingsScreen = () => {
           <Button variant="outline" onPress={openAddModal}>
             <ButtonIcon as={Plus} className="text-foreground" />
             <ButtonText className="text-foreground">
-              Add custom server
+              {t('addCustomServer')}
             </ButtonText>
           </Button>
         </ScrollView>
@@ -308,7 +308,7 @@ export const ServerSettingsScreen = () => {
               className="flex-1 text-foreground"
               numberOfLines={1}
             >
-              Testing {testTarget.name}…
+{t('serverTesting').replace('{name}', testTarget.name)}
             </Text>
             <Focusable
               onPress={finishTest}
@@ -317,7 +317,7 @@ export const ServerSettingsScreen = () => {
               focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
             >
               <Text size="2xs" bold className="text-primary">
-                Cancel
+{t('cancel')}
               </Text>
             </Focusable>
           </HStack>
@@ -337,13 +337,13 @@ export const ServerSettingsScreen = () => {
 
       <ConfirmDialog
         visible={pendingDeleteServer != null}
-        title="Delete server?"
+        title={t('deleteServerTitle')}
         message={
           pendingDeleteServer
-            ? `Remove "${pendingDeleteServer.name}"? This can't be undone.`
+            ? t('deleteServerMessage').replace('{name}', pendingDeleteServer.name)
             : ''
         }
-        confirmLabel="Delete"
+        confirmLabel={t('delete')}
         destructive
         onConfirm={() => {
           if (pendingDeleteServer) removeServer(pendingDeleteServer.id);
@@ -373,11 +373,14 @@ const ServerRow = ({
   onCancelTest: () => void;
   onEdit?: () => void;
   onRemove?: () => void;
-}) => (
-  <HStack className="items-center rounded-lg bg-card px-4 py-3">
+}) => {
+  const { t, isRTL } = useAppLanguage();
+
+  return (
+  <HStack className="items-center rounded-lg bg-card px-4 py-3" style={isRTL ? { flexDirection: "row-reverse" } : undefined}>
     <Focusable
       onPress={onSelect}
-      className="flex-1 flex-row items-center gap-3 rounded-md"
+      className="flex-1 flex-row items-center gap-3 rounded-md" style={isRTL ? { flexDirection: "row-reverse" } : undefined}
       focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
     >
       <Box
@@ -388,13 +391,14 @@ const ServerRow = ({
         {active ? <Box className="h-2.5 w-2.5 rounded-full bg-primary" /> : null}
       </Box>
       <VStack>
-        <Text className="text-foreground">{server.name}</Text>
-        <Text size="xs" className="text-muted-foreground">
+        <Text className="text-foreground" style={isRTL ? { textAlign: "right" } : undefined}>{server.name}</Text>
+        <Text size="xs" className="text-muted-foreground" style={isRTL ? { textAlign: "right" } : undefined}>
           {server.url}
         </Text>
-        <Text size="2xs" className="text-muted-foreground">
+        <Text size="2xs" className="text-muted-foreground" style={isRTL ? { textAlign: "right" } : undefined}>
           {formatScraperTimeout(
             server.scraperTimeoutSeconds ?? DEFAULT_SCRAPER_TIMEOUT_SECONDS,
+            t('noTimeout'),
           )}
         </Text>
       </VStack>
@@ -441,7 +445,8 @@ const ServerRow = ({
       </Focusable>
     ) : null}
   </HStack>
-);
+  );
+};
 
 const styles = StyleSheet.create({
   flex1: { flex: 1 },

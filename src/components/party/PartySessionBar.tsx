@@ -7,6 +7,7 @@ import { Icon } from '@/components/ui/icon';
 import { Focusable } from '@/src/components/Focusable';
 import { useWatchParty } from '@/src/hooks/useWatchParty';
 import { TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 
 const HIDDEN_STACK_ROUTES = new Set([
   'Player',
@@ -30,6 +31,7 @@ export const PartySessionBar = ({
   routeName?: string;
   placement?: 'stack' | 'tabs';
 }) => {
+  const { t, isRTL } = useAppLanguage();
   const insets = useSafeAreaInsets();
   const { room, role, leaveRoom, joinNotice } = useWatchParty();
 
@@ -51,18 +53,18 @@ export const PartySessionBar = ({
           : undefined
       }
     >
-      <HStack className="items-center justify-between">
-        <HStack space="sm" className="min-w-0 flex-1 items-center">
+      <HStack className={`items-center justify-between ${isRTL ? "flex-row-reverse" : ""}`}>
+        <HStack space="sm" className={`min-w-0 flex-1 items-center ${isRTL ? "flex-row-reverse" : ""}`}>
           <Icon as={Users} size="sm" className="text-primary" />
           <Box className="min-w-0 flex-1">
             <Text size="xs" bold className="text-foreground">
-              Party {room.code}
+              {t('partyLabel')} {room.code}
             </Text>
             <Text size="xs" numberOfLines={1} className="text-muted-foreground">
               {joinNotice
-                ? `${joinNotice} joined`
+                ? `${joinNotice} ${t('joinedLabel')}`
                 : room.browsing
-                  ? 'Pick something to watch'
+                  ? t('pickSomethingToWatch')
                   : room.content.title}
             </Text>
           </Box>
@@ -73,7 +75,7 @@ export const PartySessionBar = ({
           focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
         >
           <Text size="xs" className="text-foreground">
-            Leave
+            {t('leaveParty')}
           </Text>
         </Focusable>
       </HStack>

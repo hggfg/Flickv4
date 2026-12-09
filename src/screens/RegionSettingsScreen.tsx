@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 import { ArrowLeft, Check, Search as SearchIcon } from 'lucide-react-native';
 import { Box } from '@/components/ui/box';
 import { VStack } from '@/components/ui/vstack';
@@ -19,6 +20,7 @@ import { useHomeData } from '@/src/hooks/useHomeData';
 import { TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
 
 export const RegionSettingsScreen = () => {
+  const { t, isRTL } = useAppLanguage();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   const { region, setRegion } = useCatalogRegion();
@@ -47,24 +49,23 @@ export const RegionSettingsScreen = () => {
 
   return (
     <Box className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-      <HStack space="md" className="items-center px-4 py-3">
+      <HStack space="md" className="items-center px-4 py-3" style={{ flexDirection: isRTL ? "row-reverse" : "row" }}>
         <Focusable
           onPress={() => navigation.goBack()}
           hitSlop={12}
           className="rounded-full"
           focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
         >
-          <Icon as={ArrowLeft} size="xl" className="text-foreground" />
+          <Icon as={ArrowLeft} size="xl" className="text-foreground" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
         </Focusable>
         <Heading size="xl" bold className="text-foreground">
-          Catalog region
+          {t('catalogRegion')}
         </Heading>
       </HStack>
 
       <VStack space="md" className="flex-1 px-4">
         <Text className="text-muted-foreground">
-          Top 10 in your country, streaming shelves, and genres follow this
-          region. Worldwide Top 10 rows stay global.
+          {t('catalogRegionHint')}
         </Text>
 
         <Input className="h-12 rounded-full bg-card">
@@ -72,12 +73,13 @@ export const RegionSettingsScreen = () => {
             <InputIcon as={SearchIcon} />
           </InputSlot>
           <InputField
-            placeholder="Search countries"
+            placeholder={t('searchCountries')}
             value={query}
             onChangeText={setQuery}
             autoCorrect={false}
             autoCapitalize="none"
             className="text-foreground"
+            style={{ textAlign: isRTL ? 'right' : 'left' }}
           />
         </Input>
 
@@ -116,7 +118,7 @@ export const RegionSettingsScreen = () => {
             })}
             {filtered.length === 0 ? (
               <Text className="py-8 text-center text-muted-foreground">
-                No countries match that search.
+                {t('noCountries')}
               </Text>
             ) : null}
           </VStack>
