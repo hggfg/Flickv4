@@ -37,23 +37,49 @@ for (const file of changedSourceFiles) {
 }
 
 // Each supported locale must expose exactly the same translation keys.
+// Read object properties from the TypeScript AST so colons inside translated
+// sentences and URL examples are never mistaken for translation keys.
 const hookPath = 'src/hooks/useAppLanguage.tsx';
 const hook = readFileSync(hookPath, 'utf8');
-const languageLines = hook.split('\n').filter((line) => /^\s*(en|ar|fr):/.test(line));
-const localeKeys = new Map();
-
-for (const line of languageLines) {
-  const language = line.match(/^\s*(en|ar|fr):/)[1];
-  const keys = [...line.matchAll(/([A-Za-z][A-Za-z0-9_]*)\s*:/g)].map((match) => match[1]);
-  const seen = new Set();
-  for (const key of keys) {
-    if (seen.has(key)) {
-      failed = true;
-      console.error(`Duplicate translation key in ${language}: ${key}`);
+const hookAst = ts.createSourceFile(hookPath, hook, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+let wordsObject;
+for (const statement of hookAst.statements) {
+  if (!ts.isVariableStatement(statement)) continue;
+  for (const declaration of statement.declarationList.declarations) {
+    if (ts.isIdentifier(declaration.name) && declaration.name.text === 'words' &&
+        declaration.initializer && ts.isObjectLiteralExpression(declaration.initializer)) {
+      wordsObject = declaration.initializer;
     }
-    seen.add(key);
   }
-  localeKeys.set(language, seen);
+}
+
+const getPropertyName = (property) => {
+  if (!property.name) return null;
+  if (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name)) return property.name.text;
+  return null;
+};
+const localeKeys = new Map();
+if (!wordsObject) {
+  failed = true;
+  console.error('Could not locate the words translation object.');
+} else {
+  for (const localeProperty of wordsObject.properties) {
+    const language = getPropertyName(localeProperty);
+    if (!['en', 'ar', 'fr'].includes(language) ||
+        !ts.isPropertyAssignment(localeProperty) ||
+        !ts.isObjectLiteralExpression(localeProperty.initializer)) continue;
+    const keys = new Set();
+    for (const property of localeProperty.initializer.properties) {
+      const key = getPropertyName(property);
+      if (!key) continue;
+      if (keys.has(key)) {
+        failed = true;
+        console.error(`Duplicate translation key in ${language}: ${key}`);
+      }
+      keys.add(key);
+    }
+    localeKeys.set(language, keys);
+  }
 }
 
 const englishKeys = localeKeys.get('en') ?? new Set();
