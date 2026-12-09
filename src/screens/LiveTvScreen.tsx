@@ -195,8 +195,8 @@ export const LiveTvScreen = () => {
           className="mb-2 rounded-xl bg-card px-4 py-3"
           focusedClassName={`bg-primary/20 ${TV_FOCUS_BORDER_CLASSNAME}`}
         >
-          <HStack className="items-center justify-between">
-            <VStack className="mr-3 flex-1">
+          <HStack className={`items-center justify-between ${isRTL ? "flex-row-reverse" : ""}`}>
+            <VStack className={`flex-1 ${isRTL ? "ml-3" : "mr-3"}`}>
               <Text size="md" bold className="text-foreground" numberOfLines={1}>
                 {item.name}
               </Text>
@@ -228,7 +228,7 @@ export const LiveTvScreen = () => {
         </Focusable>
       );
     },
-    [favorites, onToggleFavorite, openChannel, resolvingId],
+    [favorites, onToggleFavorite, openChannel, resolvingId, t],
   );
 
   if (loading) {
