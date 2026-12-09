@@ -70,7 +70,7 @@ const createInterstitial = () => {
   });
   interstitial.addAdEventListener(AdEventType.OPENED, () => {
     lastShownAt = Date.now();
-    void AsyncStorage.setItem(LAST_INTERSTITIAL_KEY, String(lastShownAt));
+    void AsyncStorage.setItem(LAST_INTERSTITIAL_KEY, String(lastShownAt)).catch(() => {});
   });
   interstitial.addAdEventListener(AdEventType.CLOSED, () => {
     interstitialLoaded = false;
@@ -83,7 +83,7 @@ const createInterstitial = () => {
     interstitialLoading = false;
     resolveLoadWaiters(false);
     finishShowing();
-    loadInterstitial();
+    // Retry only at the next playback transition to avoid a rapid retry loop.
   });
   loadInterstitial();
 };
@@ -130,7 +130,6 @@ export const initializeAds = (): Promise<boolean> => {
 
 const waitForInterstitial = (): Promise<boolean> => {
   if (interstitialLoaded) return Promise.resolve(true);
-  loadInterstitial();
 
   return new Promise((resolve) => {
     let settled = false;
@@ -144,6 +143,7 @@ const waitForInterstitial = (): Promise<boolean> => {
     };
     const timeout = setTimeout(() => finish(false), 1800);
     loadWaiters.push(finish);
+    loadInterstitial();
   });
 };
 
