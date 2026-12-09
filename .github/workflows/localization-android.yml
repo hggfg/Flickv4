@@ -1,0 +1,69 @@
+name: Localization Android Validation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: localization-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mobile-typecheck:
+    name: Mobile TypeScript check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run mobile semantic typecheck
+        run: npx tsc --noEmit -p tsconfig.mobile.json
+
+  android-apk:
+    name: Build localization test APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Flix
+        uses: ./.github/actions/setup-flix
+        with:
+          app_version: 2.1.6-localization
+          android_version_code: 20106
+          tmdb_api_key: ${{ secrets.EXPO_PUBLIC_TMDB_API_KEY }}
+          # Wyzie credentials are intentionally omitted: API keys must not be
+          # embedded in a public mobile application. This APK is for UI and
+          # localization verification, not subtitle-service validation.
+          wyzie_api_key: ''
+          watch_party_url: ''
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Assemble release APK
+        working-directory: android
+        env:
+          ORG_GRADLE_PROJECT_reactNativeArchitectures: armeabi-v7a,arm64-v8a
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk Flix-2.1.6-localization.apk
+      - name: Upload test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Flix-2.1.6-localization-android
+          path: Flix-2.1.6-localization.apk
+          if-no-files-found: error
