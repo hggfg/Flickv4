@@ -32,6 +32,7 @@ import {
 } from '@/src/hooks/useServers';
 import { previewEmbedUrl } from '@/src/utils/streamUrl';
 import { TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 
 // A well-known, always-available TMDB movie used purely as a probe when
 // testing a server — "Test" only needs to confirm the server's pattern +
@@ -80,6 +81,7 @@ export const ServerFormModal = ({
   onClose,
 }: ServerFormModalProps) => {
   const toast = useToast();
+  const { t, isRTL } = useAppLanguage();
   const isEditing = server != null;
 
   const [name, setName] = useState('');
@@ -222,9 +224,9 @@ export const ServerFormModal = ({
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         >
           <Box className="flex-1 bg-background">
-            <HStack className="items-center justify-between px-4 py-3">
+            <HStack className={`items-center justify-between px-4 py-3 ${isRTL ? "flex-row-reverse" : ""}`}>
               <Heading size="xl" bold className="text-foreground">
-                {isEditing ? 'Edit server' : 'Add custom server'}
+                {isEditing ? t('editServer') : t('addServerTitle')}
               </Heading>
               <Focusable
                 onPress={handleClose}
@@ -262,7 +264,7 @@ export const ServerFormModal = ({
               <VStack space="md" className="pb-10">
                 <Input className="h-12 rounded-md bg-card">
                   <InputField
-                    placeholder="Name (e.g. VidSrc)"
+                    placeholder={t("serverNamePlaceholder")}
                     value={name}
                     onChangeText={setName}
                     autoCorrect={false}
@@ -272,7 +274,7 @@ export const ServerFormModal = ({
                 </Input>
                 <Input className="h-12 rounded-md bg-card">
                   <InputField
-                    placeholder="Base URL (e.g. https://vidsrc.to)"
+                    placeholder={t("baseUrlPlaceholder")}
                     value={url}
                     onChangeText={setUrl}
                     autoCorrect={false}
@@ -285,7 +287,7 @@ export const ServerFormModal = ({
                 <VStack space="xs">
                   <Input className="h-12 rounded-md bg-card">
                     <InputField
-                      placeholder="Movie URL pattern (optional, e.g. {url}/{type}?tmdb={tmdbId})"
+                      placeholder={t("movieUrlPatternPlaceholder")}
                       value={movieUrlPattern}
                       onChangeText={setMovieUrlPattern}
                       autoCorrect={false}
@@ -296,7 +298,7 @@ export const ServerFormModal = ({
                   </Input>
                   <Input className="h-12 rounded-md bg-card">
                     <InputField
-                      placeholder="TV URL pattern (optional, e.g. {url}/{type}/{tmdbId}/{season}/{episode})"
+                      placeholder={t("tvUrlPatternPlaceholder")}
                       value={tvUrlPattern}
                       onChangeText={setTvUrlPattern}
                       autoCorrect={false}
@@ -327,7 +329,7 @@ export const ServerFormModal = ({
                   <VStack space="xs" className="flex-1">
                     <Input className="h-12 rounded-md bg-card">
                       <InputField
-                        placeholder='Movie type name (e.g. "movies")'
+                        placeholder={t("movieTypePlaceholder")}
                         value={movieTypeLabel}
                         onChangeText={setMovieTypeLabel}
                         autoCorrect={false}
@@ -339,7 +341,7 @@ export const ServerFormModal = ({
                   <VStack space="xs" className="flex-1">
                     <Input className="h-12 rounded-md bg-card">
                       <InputField
-                        placeholder='TV type name (e.g. "series")'
+                        placeholder={t("tvTypePlaceholder")}
                         value={tvTypeLabel}
                         onChangeText={setTvTypeLabel}
                         autoCorrect={false}
@@ -421,7 +423,7 @@ export const ServerFormModal = ({
                       className="text-primary-foreground"
                     />
                     <ButtonText className="text-primary-foreground">
-                      {isEditing ? 'Save changes' : 'Add server'}
+                      {isEditing ? t('saveChanges') : t('addServerAction')}
                     </ButtonText>
                   </Button>
                   <Button
@@ -433,7 +435,7 @@ export const ServerFormModal = ({
                       <>
                         <Spinner size="small" color="#E50914" />
                         <ButtonText className="text-foreground">
-                          Cancel
+                          {t('cancelAction')}
                         </ButtonText>
                       </>
                     ) : (
@@ -443,7 +445,7 @@ export const ServerFormModal = ({
                           className="text-foreground"
                         />
                         <ButtonText className="text-foreground">
-                          Test
+                          {t('testAction')}
                         </ButtonText>
                       </>
                     )}
