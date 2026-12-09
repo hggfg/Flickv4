@@ -41,6 +41,7 @@ const AppContent = () => {
     <GestureHandlerRootView style={{ flex: 1, direction: isRTL ? 'rtl' : 'ltr' }}>
       <SafeAreaProvider>
         <GluestackUIProvider mode="dark">
+          {/* Consent and SDK setup must precede every ad placement. */}
           <AdMobProvider>
           <ServersProvider>
             <MyListProvider>
