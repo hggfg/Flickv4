@@ -23,6 +23,18 @@ inputs:
   wyzie_base_url:
     required: false
     default: https://sub.wyzie.io
+  admob_android_app_id:
+    required: false
+    default: ''
+  admob_ios_app_id:
+    required: false
+    default: ''
+  admob_banner_ad_unit_id:
+    required: false
+    default: ''
+  admob_interstitial_ad_unit_id:
+    required: false
+    default: ''
 
 runs:
   using: composite
