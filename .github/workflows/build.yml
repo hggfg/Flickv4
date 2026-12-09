@@ -94,7 +94,7 @@ jobs:
           fi
 
           CREATE_RELEASE=false
-          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref }}" = "refs/heads/main" ]; then
+          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref }}" = "refs/heads/v2.x.x" ]; then
             CREATE_RELEASE=true
           elif [ "${{ github.event.inputs.create_release || 'false' }}" = "true" ]; then
             CREATE_RELEASE=true
@@ -228,7 +228,7 @@ jobs:
 
   release:
     name: GitHub Release
-    needs: [version, android, ios]
+    needs: [version, android]
     if: needs.version.outputs.create_release == 'true'
     runs-on: ubuntu-latest
     steps:
@@ -239,9 +239,8 @@ jobs:
       - name: Download build artifacts
         uses: actions/download-artifact@v4
         with:
-          pattern: Flix-${{ needs.version.outputs.app_version }}-*
+          name: Flix-${{ needs.version.outputs.app_version }}-android
           path: dist
-          merge-multiple: true
 
       - name: Create GitHub Release
         env:
@@ -252,7 +251,6 @@ jobs:
           ls -la dist
           gh release create "v${VERSION}" \
             dist/Flix-"${VERSION}".apk \
-            dist/Flix-"${VERSION}".ipa \
             --title "Flix ${VERSION}" \
             --generate-notes \
             --target "${{ github.sha }}"
