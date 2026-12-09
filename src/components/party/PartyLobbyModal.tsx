@@ -17,6 +17,7 @@ import { useWatchParty } from '@/src/hooks/useWatchParty';
 import { PARTY_DISPLAY_NAME_MAX } from '@/src/party/displayName';
 import type { PartyClock, PartyContent } from '@/src/party/protocol';
 import { TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 
 interface PartyLobbyModalProps {
   visible: boolean;
@@ -79,6 +80,7 @@ export const PartyLobbyModal = ({
   } = useWatchParty();
   const { width, height } = useWindowDimensions();
   const landscape = width > height;
+  const { t, isRTL } = useAppLanguage();
   const [busy, setBusy] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
   const [nameDraft, setNameDraft] = useState(displayName);
@@ -113,7 +115,7 @@ export const PartyLobbyModal = ({
       );
       setUsedPassword(Boolean(nextPassword));
     } catch (e) {
-      setLocalError(e instanceof Error ? e.message : 'Could not create room');
+      setLocalError(e instanceof Error ? e.message : t('couldNotJoinRoom'));
     } finally {
       setBusy(false);
     }
@@ -146,11 +148,11 @@ export const PartyLobbyModal = ({
             className={`w-full rounded-2xl bg-card p-4 ${landscape ? 'max-w-2xl' : 'max-w-md'}`}
             style={{ maxHeight: height * 0.92 }}
           >
-            <HStack className="mb-2 items-center justify-between">
+            <HStack className={`mb-2 items-center justify-between ${isRTL ? "flex-row-reverse" : ""}`}>
               <HStack space="sm" className="items-center">
                 <Icon as={Users} className="text-primary" />
                 <Heading size="md" bold className="text-foreground">
-                  Watch party
+                  {t('watchParty')}
                 </Heading>
               </HStack>
               <Focusable
@@ -165,25 +167,24 @@ export const PartyLobbyModal = ({
             <ScrollView className="shrink" showsVerticalScrollIndicator={false}>
               {!enabled ? (
                 <Text size="sm" className="text-muted-foreground">
-                  Set EXPO_PUBLIC_WATCH_PARTY_URL to your watch-party server to
-                  enable watch party.
+                  {t('partyServerRequired')}
                 </Text>
               ) : !room ? (
                 <VStack space="md">
                   <Text size="sm" className="text-muted-foreground">
                     {content?.title
-                      ? `Create a room for ${content.title}. Friends can join from Flick or the web.`
-                      : 'Create a room. Friends can join from Flick or the web.'}
+                      ? t('createRoomFor').replace('{title}', content.title)
+                      : t('createRoomGeneric')}
                   </Text>
                   <VStack space="xs">
                     <Text size="sm" className="text-muted-foreground">
-                      Your name
+                      {t('yourName')}
                     </Text>
                     <Input>
                       <InputField
                         value={nameDraft}
                         onChangeText={setNameDraft}
-                        placeholder="Shown to others in the room"
+                        placeholder={t('shownInRoom')}
                         autoCorrect={false}
                         maxLength={PARTY_DISPLAY_NAME_MAX}
                         editable={!busy}
@@ -192,13 +193,13 @@ export const PartyLobbyModal = ({
                   </VStack>
                   <VStack space="xs">
                     <Text size="sm" className="text-muted-foreground">
-                      Password (optional)
+                      {t('partyPasswordOptional')}
                     </Text>
                     <Input>
                       <InputField
                         value={password}
                         onChangeText={setPassword}
-                        placeholder="Leave blank for an open room"
+                        placeholder={t('leaveRoomOpen')}
                         secureTextEntry
                         autoCorrect={false}
                         maxLength={64}
@@ -219,7 +220,7 @@ export const PartyLobbyModal = ({
                     >
                       {busy ? <ButtonSpinner /> : null}
                       <ButtonText>
-                        {busy ? 'Creating…' : 'Create room'}
+                        {busy ? t('creatingRoom') : t('createRoom')}
                       </ButtonText>
                     </Button>
                   </HStack>
@@ -233,11 +234,7 @@ export const PartyLobbyModal = ({
                 <HStack space="lg" className="items-center">
                   <VStack space="sm" className="min-w-0 flex-1">
                     <Text size="sm" className="text-muted-foreground">
-                      Share this code. Each device plays on its own — you only
-                      sync play, pause, and seek.
-                      {usedPassword
-                        ? ' Guests need the password you set.'
-                        : ''}
+                      {t('sharePartyCode')}{usedPassword ? t('guestsNeedPassword') : ''}
                     </Text>
                     <Text
                       size="3xl"
@@ -257,7 +254,7 @@ export const PartyLobbyModal = ({
                         className="rounded-md border border-border px-4 py-2"
                         focusedClassName={`bg-primary/10 ${TV_FOCUS_BORDER_CLASSNAME}`}
                       >
-                        <Text className="text-foreground">Share</Text>
+                        <Text className="text-foreground">{t('share')}</Text>
                       </Focusable>
                       <Button onPress={onPlayTogether} isDisabled={!room}>
                         <ButtonText>{playTogetherLabel}</ButtonText>
@@ -273,7 +270,7 @@ export const PartyLobbyModal = ({
                         className="rounded-lg bg-background"
                       />
                       <Text size="xs" className="mt-1 text-center text-muted-foreground">
-                        Scan for web
+                        {t('scanForWeb')}
                       </Text>
                     </Box>
                   )}
@@ -303,7 +300,7 @@ export const PartyLobbyModal = ({
                         className="rounded-lg bg-background"
                       />
                       <Text size="xs" className="mt-2 text-center text-muted-foreground">
-                        Scan to open the web lobby
+                        {t('scanOpenLobby')}
                       </Text>
                     </Box>
                   )}
