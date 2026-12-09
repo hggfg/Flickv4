@@ -47,8 +47,12 @@ for (const statement of hookAst.statements) {
   if (!ts.isVariableStatement(statement)) continue;
   for (const declaration of statement.declarationList.declarations) {
     if (ts.isIdentifier(declaration.name) && declaration.name.text === 'words' &&
-        declaration.initializer && ts.isObjectLiteralExpression(declaration.initializer)) {
-      wordsObject = declaration.initializer;
+        declaration.initializer) {
+      let initializer = declaration.initializer;
+      while (ts.isAsExpression(initializer) || ts.isSatisfiesExpression(initializer)) {
+        initializer = initializer.expression;
+      }
+      if (ts.isObjectLiteralExpression(initializer)) wordsObject = initializer;
     }
   }
 }
