@@ -125,9 +125,6 @@ const F_OFFSET_VB = F_CENTER_X - VB_CENTER_X;
 const F_STEM_X = (0.5 + 126.586) / 2;
 const L_STEM_X = (378 + 494.292) / 2;
 const I_STEM_X = (730 + 842) / 2;
-const F_STEM_X = (0.5 + 126.586) / 2;
-const L_STEM_X = (378 + 494.292) / 2;
-const I_STEM_X = (730 + 842) / 2;
 
 const F_LETTER = packLetter(
   'flix-f',
