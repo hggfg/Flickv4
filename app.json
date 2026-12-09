@@ -47,6 +47,12 @@
     },
     "plugins": [
       [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-9842055516177175~6504605575"
+        }
+      ],
+      [
         "react-native-video",
         {
           "enableBackgroundAudio": true,
