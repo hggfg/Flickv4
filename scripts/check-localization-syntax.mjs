@@ -1,12 +1,12 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import ts from 'typescript';
 
 const changed = execFileSync('git', ['diff', '--name-only', 'origin/v2.x.x...HEAD'], {
   encoding: 'utf8',
 }).trim().split('\n').filter(Boolean);
 
-const changedSourceFiles = changed.filter((file) => /\.(tsx?|mts|cts)$/.test(file));
+const changedSourceFiles = changed.filter((file) => /\.(tsx?|mts|cts)$/.test(file) && existsSync(file));
 const trackedSourceFiles = execFileSync('git', ['ls-files'], { encoding: 'utf8' })
   .trim()
   .split('\n')
