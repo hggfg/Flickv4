@@ -24,6 +24,7 @@ import { TMDBService } from '@/src/services/TMDBService';
 import { getComingSoon } from '@/src/utils/comingSoon';
 import { TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
 import type { Episode, Season } from '@/src/types';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 
 export type EpisodeDownloadState = {
   status: 'queued' | 'resolving' | 'downloading' | 'paused' | 'completed' | 'failed';
@@ -54,6 +55,7 @@ export const SeasonEpisodePicker = ({
   onDownloadEpisode,
   downloadStatusFor,
 }: SeasonEpisodePickerProps) => {
+  const { t, isRTL } = useAppLanguage();
   const [open, setOpen] = useState(false);
 
   const selected = useMemo(
@@ -70,7 +72,7 @@ export const SeasonEpisodePicker = ({
           focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
         >
           <Text className="font-semibold text-foreground">
-            {selected?.name ?? 'Select season'}
+            {selected?.name ?? t('selectSeason')}
           </Text>
           <Icon as={ChevronDown} className="text-foreground" />
         </Focusable>
@@ -100,7 +102,7 @@ export const SeasonEpisodePicker = ({
             <Box className="flex-1 items-center justify-center px-6">
               <Box className="w-full max-w-sm rounded-2xl bg-card p-5 max-h-[30%]">
                 <Heading size="md" bold className="mb-3 text-foreground">
-                  Select season
+                  {t('selectSeason')}
                 </Heading>
                 <ScrollView showsVerticalScrollIndicator>
                   <VStack space="xs">
@@ -126,7 +128,7 @@ export const SeasonEpisodePicker = ({
                           >
                             {season.name}
                             {season.episode_count != null
-                              ? ` (${season.episode_count} episodes)`
+                              ? ` (${t('episodesCount').replace('{count}', String(season.episode_count))})`
                               : ''}
                           </Text>
                         </Focusable>
@@ -154,7 +156,7 @@ export const SeasonEpisodePicker = ({
             const coming = getComingSoon({ releaseDate: ep.air_date });
 
             const info = (
-              <HStack space="md" className="items-center">
+              <HStack space="md" className={`items-center ${isRTL ? "flex-row-reverse" : ""}`}>
                 <Box className="h-20 w-32 overflow-hidden rounded-md bg-card">
                   {still ? (
                     <Image
@@ -180,7 +182,7 @@ export const SeasonEpisodePicker = ({
                   ) : (
                     !!ep.runtime && (
                       <Text size="xs" className="text-muted-foreground">
-                        {ep.runtime} min
+                        {ep.runtime} {t('minutesShort')}
                       </Text>
                     )
                   )}
@@ -198,7 +200,7 @@ export const SeasonEpisodePicker = ({
             );
 
             return (
-              <HStack key={ep.id} space="md" className="items-center">
+              <HStack key={ep.id} space="md" className={`items-center ${isRTL ? "flex-row-reverse" : ""}`}>
                 {coming.comingSoon ? (
                   <Box className="flex-1 rounded-lg opacity-70">{info}</Box>
                 ) : (
