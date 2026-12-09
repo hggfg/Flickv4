@@ -16,7 +16,6 @@ import { Spinner } from '@/components/ui/spinner';
 import { Text } from '@/components/ui/text';
 import { VStack } from '@/components/ui/vstack';
 import { AppHeader } from '@/src/components/AppHeader';
-import { HomeBannerAd } from '@/src/ads/HomeBannerAd';
 import { HeroCarousel } from '@/src/components/HeroCarousel';
 import { ContentRow } from '@/src/components/ContentRow';
 import { CatalogRow } from '@/src/components/CatalogRow';
@@ -217,7 +216,6 @@ export const HomeScreen = ({ sidebarRef }: HomeScreenProps = {}) => {
         </Box>
 
         <Box className="mt-4">
-          <HomeBannerAd />
           <BrowseChips
             deviceKind={deviceKind}
             onSelect={(title, query) =>
