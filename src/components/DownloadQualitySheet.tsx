@@ -111,14 +111,14 @@ export const DownloadQualitySheet = ({
         <Box className="h-full w-full bg-background/70" />
       </Pressable>
       <Box className="absolute bottom-0 left-0 right-0 max-h-[70%] rounded-t-2xl bg-card px-4 pb-8 pt-4">
-        <HStack className="mb-3 items-center justify-between">
+        <HStack className={`mb-3 items-center justify-between ${isRTL ? "flex-row-reverse" : ""}`}>
           {paneTitle ? (
             <Focusable
               onPress={() => setPicking(null)}
               className="rounded-full p-1"
               focusedClassName={`bg-primary/20 ${TV_FOCUS_BORDER_CLASSNAME}`}
             >
-              <HStack className="items-center" space="xs">
+              <HStack className={`items-center ${isRTL ? "flex-row-reverse" : ""}`} space="xs">
                 <Icon as={isRTL ? ChevronRight : ChevronLeft} className="text-foreground" />
                 <Heading size="md" className="text-foreground">
                   {paneTitle}
@@ -195,8 +195,8 @@ export const DownloadQualitySheet = ({
                   className="rounded-md"
                   focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
                 >
-                  <HStack className="items-center justify-between rounded-md px-3 py-3">
-                    <HStack className="items-center" space="sm">
+                  <HStack className={`items-center justify-between rounded-md px-3 py-3 ${isRTL ? "flex-row-reverse" : ""}`}>
+                    <HStack className={`items-center ${isRTL ? "flex-row-reverse" : ""}`} space="sm">
                       <Icon as={Server} className="text-foreground" />
                       <VStack>
                         <Text size="xs" className="text-muted-foreground">
