@@ -22,7 +22,6 @@ import { VStack } from '@/components/ui/vstack';
 import { Focusable } from '@/src/components/Focusable';
 import type { PlaybackServer } from '@/src/hooks/useServers';
 import {
-  getAspectLabel,
   VIDEO_ASPECT_OPTIONS,
   type VideoAspect,
 } from '@/src/hooks/useVideoAspect';
@@ -222,7 +221,7 @@ export const PlayerSettingsDrawer = ({
                 className="rounded-full p-1"
                 focusedClassName={`bg-primary/20 ${TV_FOCUS_BORDER_CLASSNAME}`}
               >
-                <Icon as={ChevronLeft} className="text-foreground" />
+                <Icon as={ChevronLeft} className="text-foreground" style={isRTL ? { transform: [{ scaleX: -1 }] } : undefined} />
               </Focusable>
             )}
             <Heading size="md" className="text-foreground">
@@ -277,7 +276,7 @@ export const PlayerSettingsDrawer = ({
                 <SettingsMenuRow
                   icon={Ratio}
                   label={t('aspectRatio')}
-                  value={getAspectLabel(aspect)}
+                  value={t(aspect === 'contain' ? 'aspectContain' : aspect === 'cover' ? 'aspectCover' : 'aspectFill')}
                   onPress={() => setActiveCategory('aspect')}
                 />
               </SettingsSection>
@@ -303,7 +302,7 @@ export const PlayerSettingsDrawer = ({
                 <SettingsMenuRow
                   icon={Gauge}
                   label={t('speedLabel')}
-                  value={formatPlaybackSpeed(playbackRate)}
+                  value={playbackRate === 1 ? t('normalSpeed') : `${playbackRate}x`}
                   onPress={() => setActiveCategory('speed')}
                 />
               </SettingsSection>
