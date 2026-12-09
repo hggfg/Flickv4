@@ -13,6 +13,7 @@ import { ScrollView } from '@/components/ui/scroll-view';
 import { Focusable } from '@/src/components/Focusable';
 import { updateService } from '@/src/services/UpdateService';
 import { TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 
 interface Credit {
   name: string;
@@ -67,6 +68,7 @@ const CREDITS: Credit[] = [
 export const CreditsScreen = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
+  const { t, isRTL } = useAppLanguage();
 
   const open = useCallback(async (url?: string) => {
     if (!url) return;
@@ -76,25 +78,24 @@ export const CreditsScreen = () => {
 
   return (
     <Box className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-      <HStack space="md" className="items-center px-4 py-3">
+      <HStack space="md" className={`items-center px-4 py-3 ${isRTL ? "flex-row-reverse" : ""}`}>
         <Focusable
           onPress={() => navigation.goBack()}
           hitSlop={12}
           className="rounded-full"
           focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
         >
-          <Icon as={ArrowLeft} size="xl" className="text-foreground" />
+          <Icon as={ArrowLeft} size="xl" className="text-foreground" style={isRTL ? { transform: [{ scaleX: -1 }] } : undefined} />
         </Focusable>
         <Heading size="xl" bold className="text-foreground">
-          Credits
+          {t('creditsTitle')}
         </Heading>
       </HStack>
 
       <ScrollView className="flex-1 px-4">
         <VStack space="lg" className="pb-10">
           <Text size="sm" className="text-muted-foreground">
-            Flick v{updateService.getCurrentVersion()} is built on the work of
-            these projects and services.
+{t('creditsIntro').replace('{version}', updateService.getCurrentVersion())}
           </Text>
 
           <VStack space="md">
