@@ -43,7 +43,7 @@ export const UpdateModal = ({
   initialUpdateInfo,
   onSkipVersion,
 }: UpdateModalProps) => {
-  const { t } = useAppLanguage();
+  const { t, isRTL } = useAppLanguage();
   const [state, setState] = useState<UpdateState>('checking');
   const [info, setInfo] = useState<UpdateInfo | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
@@ -178,7 +178,7 @@ export const UpdateModal = ({
       <Box className="flex-1 bg-background/90">
         <Box className="flex-1 items-center justify-center px-6">
           <Box className="h-[90vh] w-full max-w-md overflow-hidden rounded-2xl bg-card p-6">
-            <HStack className="mb-4 items-center justify-between">
+            <HStack className={`mb-4 items-center justify-between ${isRTL ? "flex-row-reverse" : ""}`}>
               <Heading size="lg" bold className="text-foreground">
                 Flix Update
               </Heading>
@@ -333,7 +333,7 @@ export const UpdateModal = ({
             {state === 'downloading' && (
               <VStack space="sm" className="mt-4">
                 <VStack space="sm">
-                  <HStack className="items-center justify-between">
+                  <HStack className={`items-center justify-between ${isRTL ? "flex-row-reverse" : ""}`}>
                     <Text size="sm" className="text-foreground">
                       {t('downloadingUpdate')}
                     </Text>
@@ -436,7 +436,7 @@ const VersionSummary = ({
           {info.currentVersion}
         </Text>
       </HStack>
-      <HStack className="mt-2 items-center justify-between">
+      <HStack className={`mt-2 items-center justify-between ${isRTL ? "flex-row-reverse" : ""}`}>
         <Text size="sm" className="text-muted-foreground">
           {t('latestVersionShort')}
         </Text>
