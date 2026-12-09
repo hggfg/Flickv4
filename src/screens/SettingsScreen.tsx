@@ -94,12 +94,6 @@ export const SettingsScreen = () => {
       >
         <VStack space="sm" className="px-4">
           <MenuRow
-            icon={Languages}
-            label={t('appLanguage')}
-            value={language === 'ar' ? t('arabic') : language === 'fr' ? t('french') : t('english')}
-            onPress={() => setLanguagePickerOpen(true)}
-          />
-          <MenuRow
             icon={Users}
             label={t('joinParty')}
             value={t('partyHint')}
@@ -137,6 +131,12 @@ export const SettingsScreen = () => {
             label={t('catalogRegion')}
             value={regionName}
             onPress={() => navigation.navigate('RegionSettings')}
+          />
+          <MenuRow
+            icon={Languages}
+            label={t('appLanguage')}
+            value={language === 'ar' ? t('arabic') : language === 'fr' ? t('french') : t('english')}
+            onPress={() => setLanguagePickerOpen(true)}
           />
           <MenuRow
             icon={MonitorPlay}
