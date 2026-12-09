@@ -49,6 +49,7 @@ import {
 } from '@/src/services/FlixQuestService';
 import { isRestResolverServer } from '@/src/services/playbackHeaders';
 import { TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 
 // A well-known, always-available TMDB movie used purely as a probe when
 // testing a server — "Test" only needs to confirm the server's pattern +
@@ -68,6 +69,7 @@ export const ServerSettingsScreen = () => {
   const { servers, activeId, addServer, updateServer, removeServer, setActive } =
     useServers();
   const toast = useToast();
+  const { t, isRTL } = useAppLanguage();
 
   // Add/edit now happens in its own modal (`ServerFormModal`) — `null`
   // server means "add", otherwise it prefills and edits that server.
@@ -103,7 +105,7 @@ export const ServerSettingsScreen = () => {
 
   const onTestSuccess = useCallback(
     (_data: ExtractedStream) => {
-      const label = testTarget?.name ?? 'Server';
+      const label = testTarget?.name ?? t('server');
       finishTest();
       toast.show({
         placement: 'top',
@@ -112,13 +114,13 @@ export const ServerSettingsScreen = () => {
           <Toast nativeID={id} action="success" variant="solid">
             <ToastTitle>{`${label} works`}</ToastTitle>
             <ToastDescription>
-              Resolved a test stream successfully.
+              {t('testServerSuccess')}
             </ToastDescription>
           </Toast>
         ),
       });
     },
-    [testTarget, finishTest, toast],
+    [testTarget, finishTest, toast, t],
   );
 
   const onTestError = useCallback(
@@ -130,7 +132,7 @@ export const ServerSettingsScreen = () => {
         duration: 4500,
         render: ({ id }) => (
           <Toast nativeID={id} action="error" variant="solid">
-            <ToastTitle>{`${label} test failed`}</ToastTitle>
+            <ToastTitle>{`${label} ${t('testFailed')}`}</ToastTitle>
             <ToastDescription>{message}</ToastDescription>
           </Toast>
         ),
@@ -176,8 +178,8 @@ export const ServerSettingsScreen = () => {
                   </ToastTitle>
                   <ToastDescription>
                     {resolved
-                      ? 'Resolved a test stream successfully.'
-                      : 'No stream found'}
+                      ? t('testServerSuccess')
+                      : t('testServerNoStream')}
                   </ToastDescription>
                 </Toast>
               ),
@@ -192,7 +194,7 @@ export const ServerSettingsScreen = () => {
                 <Toast nativeID={toastId} action="error" variant="solid">
                   <ToastTitle>{`${server.name} test failed`}</ToastTitle>
                   <ToastDescription>
-                    {e instanceof Error ? e.message : 'Test failed'}
+                    {e instanceof Error ? e.message : t('testFailed')}
                   </ToastDescription>
                 </Toast>
               ),
@@ -201,7 +203,7 @@ export const ServerSettingsScreen = () => {
         return;
       }
     },
-    [testingId, finishTest, toast],
+    [testingId, finishTest, toast, t],
   );
 
   return (
@@ -209,17 +211,17 @@ export const ServerSettingsScreen = () => {
     // so the header/content never sit under them.
     <SafeAreaView style={styles.flex1}>
       <Box className="flex-1 bg-background">
-        <HStack space="md" className="items-center px-4 py-3">
+        <HStack space="md" className={`items-center px-4 py-3 ${isRTL ? "flex-row-reverse" : ""}`}>
           <Focusable
             onPress={() => navigation.goBack()}
             hitSlop={12}
             className="rounded-full"
             focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
           >
-            <Icon as={ArrowLeft} size="xl" className="text-foreground" />
+            <Icon as={ArrowLeft} size="xl" className="text-foreground" style={isRTL ? { transform: [{ scaleX: -1 }] } : undefined} />
           </Focusable>
           <Heading size="xl" bold className="text-foreground">
-            Playback server
+            {t('playbackServer')}
           </Heading>
         </HStack>
 
@@ -270,7 +272,7 @@ export const ServerSettingsScreen = () => {
           <Button variant="outline" onPress={openAddModal}>
             <ButtonIcon as={Plus} className="text-foreground" />
             <ButtonText className="text-foreground">
-              Add custom server
+              {t('addCustomServer')}
             </ButtonText>
           </Button>
         </ScrollView>
@@ -308,7 +310,7 @@ export const ServerSettingsScreen = () => {
               className="flex-1 text-foreground"
               numberOfLines={1}
             >
-              Testing {testTarget.name}…
+{t('serverTesting').replace('{name}', testTarget.name)}
             </Text>
             <Focusable
               onPress={finishTest}
@@ -317,7 +319,7 @@ export const ServerSettingsScreen = () => {
               focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
             >
               <Text size="2xs" bold className="text-primary">
-                Cancel
+{t('cancel')}
               </Text>
             </Focusable>
           </HStack>
@@ -337,10 +339,10 @@ export const ServerSettingsScreen = () => {
 
       <ConfirmDialog
         visible={pendingDeleteServer != null}
-        title="Delete server?"
+        title={t('deleteServerTitle')}
         message={
           pendingDeleteServer
-            ? `Remove "${pendingDeleteServer.name}"? This can't be undone.`
+            ? t('deleteServerMessage').replace('{name}', pendingDeleteServer.name)
             : ''
         }
         confirmLabel="Delete"
