@@ -362,7 +362,7 @@ export const ServerFormModal = ({
 
                 <VStack space="xs">
                   <Text size="xs" className="text-muted-foreground">
-                    Scraper timeout
+                    {t('scraperTimeout')}
                   </Text>
                   <Box className="flex-row flex-wrap" style={{ gap: 8 }}>
                     {SCRAPER_TIMEOUT_OPTIONS.map((opt) => {
@@ -394,10 +394,10 @@ export const ServerFormModal = ({
 
                 <VStack space="xs">
                   <Text size="xs" className="text-muted-foreground">
-                    Movie resolves to {draftMoviePreview}
+                    {t('movieResolvesTo')} {draftMoviePreview}
                   </Text>
                   <Text size="xs" className="text-muted-foreground">
-                    TV resolves to {draftTvPreview}
+                    {t('tvResolvesTo')} {draftTvPreview}
                   </Text>
                 </VStack>
 
