@@ -42,7 +42,7 @@ export const PlayerChatDrawer = ({
         <Box className="h-full w-full bg-background/70" />
       </Pressable>
       <Box className={`absolute bottom-0 top-0 w-[45%] bg-card ${isRTL ? "left-0" : "right-0"}`}>
-        <HStack className="items-center justify-between px-4 py-3">
+        <HStack className={`items-center justify-between px-4 py-3 ${isRTL ? "flex-row-reverse" : ""}`}>
           <Heading size="md" bold className="text-foreground">
             {t('chatTitle')}
           </Heading>
@@ -55,7 +55,7 @@ export const PlayerChatDrawer = ({
           </Focusable>
         </HStack>
         <ScrollView className="flex-1 px-4">
-          <Text size="sm" className="mb-3 text-muted-foreground">
+          <Text size="sm" className={`mb-3 text-muted-foreground ${isRTL ? "text-right" : "text-left"}`}>
             {t('chatRoomOnly')}
           </Text>
           {chat.length === 0 ? (
@@ -67,7 +67,7 @@ export const PlayerChatDrawer = ({
               <Text
                 key={`${line.from}-${i}`}
                 size="sm"
-                className="mb-1 text-foreground"
+                className={`mb-1 text-foreground ${isRTL ? "text-right" : "text-left"}`}
               >
                 <Text size="sm" bold className="text-foreground">
                   {line.from}
@@ -77,7 +77,7 @@ export const PlayerChatDrawer = ({
             ))
           )}
         </ScrollView>
-        <HStack space="sm" className="items-center px-4 py-3">
+        <HStack space="sm" className={`items-center px-4 py-3 ${isRTL ? "flex-row-reverse" : ""}`}>
           <Box className="flex-1">
             <Input>
               <InputField
