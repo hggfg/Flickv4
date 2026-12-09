@@ -85,7 +85,7 @@ export const PlayerPartyDrawer = ({
                 className="items-center rounded-md bg-primary/20 px-4 py-3"
                 focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
               >
-                <HStack space="sm" className="items-center">
+                <HStack space="sm" className={`items-center ${isRTL ? "flex-row-reverse" : ""}`}>
                   <Icon
                     as={rtc.joined ? VideoOff : Video}
                     className="text-foreground"
@@ -101,13 +101,13 @@ export const PlayerPartyDrawer = ({
                 </Text>
               ) : null}
               {rtc.joined ? (
-                <HStack space="sm">
+                <HStack space="sm" className={isRTL ? "flex-row-reverse" : ""}>
                   <Focusable
                     onPress={rtc.toggleMute}
                     className="min-w-0 flex-1 items-center rounded-md bg-primary/10 px-3 py-2"
                     focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
                   >
-                    <HStack space="xs" className="items-center">
+                    <HStack space="xs" className={`items-center ${isRTL ? "flex-row-reverse" : ""}`}>
                       <Icon
                         as={rtc.muted ? MicOff : Mic}
                         size="sm"
@@ -164,7 +164,7 @@ export const PlayerPartyDrawer = ({
                   {m.displayName}
                 </Text>
                 <Text size="xs" className="text-muted-foreground">
-                  {m.role}
+                  {m.role === 'host' ? t('hostRole') : t('guestRole')}
                   {m.kind === 'companion' ? ` · ${t('webLabel')}` : ''}
                   {m.buffering ? ` · ${t('bufferingLabel')}` : ''}
                   {room.rtcMemberIds?.includes(m.id) ? ` · ${t('cameraLabel')}` : ''}
