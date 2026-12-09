@@ -1310,6 +1310,7 @@ export const MovieDownloadButton = ({
   onPlayLocal: () => void;
   onDelete: () => void;
 }) => {
+  const { t, isRTL } = useAppLanguage();
   // Idle — no job at all.
   if (!status) {
     return (
@@ -1325,7 +1326,7 @@ export const MovieDownloadButton = ({
           <ButtonIcon as={Download} className="text-secondary-foreground" />
         )}
         <ButtonText className="text-secondary-foreground">
-          {resolving ? 'Finding stream…' : 'Download'}
+          {resolving ? t('findingStreamLabel') : t('downloadTitle')}
         </ButtonText>
       </Button>
     );
@@ -1336,7 +1337,7 @@ export const MovieDownloadButton = ({
       <Button size="lg" className="w-full bg-secondary" isDisabled>
         <ButtonSpinner color="#E50914" />
         <ButtonText className="text-secondary-foreground">
-          Preparing download…
+          {t('preparingDownload')}
         </ButtonText>
       </Button>
     );
@@ -1352,7 +1353,7 @@ export const MovieDownloadButton = ({
       >
         <ButtonIcon as={Check} className="text-primary-foreground" />
         <ButtonText className="text-primary-foreground">
-          Downloaded — Play offline
+          {t('downloadedPlayOffline')}
         </ButtonText>
       </Button>
     );
@@ -1363,7 +1364,7 @@ export const MovieDownloadButton = ({
       <Button size="lg" className="w-full bg-secondary" onPress={onResume}>
         <ButtonIcon as={AlertCircle} className="text-destructive" />
         <ButtonText className="text-secondary-foreground">
-          Download failed — Retry
+          {t('downloadFailedRetry')}
         </ButtonText>
       </Button>
     );
@@ -1388,11 +1389,11 @@ export const MovieDownloadButton = ({
     >
       {/* Semantic progress fill behind the button contents. */}
       <Box
-        className="absolute bottom-0 left-0 top-0 bg-primary/25"
+        className={`absolute bottom-0 top-0 bg-primary/25 ${isRTL ? "right-0" : "left-0"}`}
         style={{ width: `${Math.max(2, Math.min(100, progress))}%` }}
         pointerEvents="none"
       />
-      <HStack space="sm" className="w-full items-center justify-center px-8">
+      <HStack space="sm" className={`w-full items-center justify-center px-8 ${isRTL ? "flex-row-reverse" : ""}`}>
         {isDownloading ? (
           <ButtonSpinner color="#E50914" />
         ) : (
@@ -1400,8 +1401,8 @@ export const MovieDownloadButton = ({
         )}
         <ButtonText className="text-secondary-foreground">
           {isDownloading
-            ? `Downloading ${progress}% — Pause`
-            : `Paused ${progress}% — Resume`}
+            ? `${t('downloading')} ${progress}% — ${t('pauseAction')}`
+            : `${t('paused')} ${progress}% — ${t('resumeAction')}`}
         </ButtonText>
       </HStack>
     </Button>
