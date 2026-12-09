@@ -10,7 +10,7 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const STORAGE_KEY = 'flick.catalogRegion';
-const DEFAULT_REGION = 'US';
+const DEFAULT_REGION = 'DZ';
 
 export interface CatalogRegion {
   code: string;
@@ -60,18 +60,6 @@ export const getRegionLabel = (code: string): string => {
   return `${name} · ${code}`;
 };
 
-/** Best-effort device country from the runtime locale (e.g. en-PH → PH). */
-export const detectDeviceRegion = (): string | undefined => {
-  try {
-    const locale = Intl.DateTimeFormat().resolvedOptions().locale;
-    const parts = locale.split(/[-_]/).map((p) => p.toUpperCase());
-    return parts.find((p) => p.length === 2 && isCatalogRegion(p));
-  } catch {
-    // Intl can throw in stripped runtimes.
-  }
-  return undefined;
-};
-
 interface CatalogRegionContextValue {
   region: string;
   loaded: boolean;
@@ -95,8 +83,7 @@ export const CatalogRegionProvider = ({ children }: { children: ReactNode }) => 
           setRegionState(raw as string);
           return;
         }
-        const device = detectDeviceRegion();
-        const next = device ?? DEFAULT_REGION;
+        const next = DEFAULT_REGION;
         setRegionState(next);
         AsyncStorage.setItem(STORAGE_KEY, next).catch(() => {});
       })
