@@ -45,10 +45,6 @@ runs:
         node-version: '22.13.0'
         cache: npm
 
-    - name: Prepare dependency lockfile
-      shell: bash
-      run: npm install --package-lock-only --ignore-scripts
-
     - name: Install JS dependencies
       shell: bash
       run: npm ci
