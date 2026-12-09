@@ -265,7 +265,7 @@ export const PartyLobbyModal = ({
                     <Box className="items-center">
                       <Image
                         source={{ uri: qrUri(companionUrl) }}
-                        alt="Watch party QR code"
+                        alt={t('watchParty')}
                         size="xl"
                         className="rounded-lg bg-background"
                       />
@@ -278,11 +278,7 @@ export const PartyLobbyModal = ({
               ) : (
                 <VStack space="md">
                   <Text size="sm" className="text-muted-foreground">
-                    Share this code. Each device plays on its own — you only
-                    sync play, pause, and seek.
-                    {usedPassword
-                      ? ' Guests need the password you set.'
-                      : ''}
+                    {t('sharePartyCode')}{usedPassword ? t('guestsNeedPassword') : ''}
                   </Text>
                   <Text
                     size="3xl"
@@ -315,7 +311,7 @@ export const PartyLobbyModal = ({
                       className="rounded-md border border-border px-4 py-2"
                       focusedClassName={`bg-primary/10 ${TV_FOCUS_BORDER_CLASSNAME}`}
                     >
-                      <Text className="text-foreground">Share</Text>
+                      <Text className="text-foreground">{t('share')}</Text>
                     </Focusable>
                     <Button onPress={onPlayTogether} isDisabled={!room}>
                       <ButtonText>{playTogetherLabel}</ButtonText>
