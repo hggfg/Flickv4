@@ -42,7 +42,9 @@ export const CATALOG_REGIONS: CatalogRegion[] = [
   { code: 'AR', name: 'Argentina' },
   { code: 'NG', name: 'Nigeria' },
   { code: 'ZA', name: 'South Africa' },
-  { code: 'AE', name: 'United Arab Emirates' },
+  { code: 'EG', name: 'Egypt' },
+  { code: 'SA', name: 'Saudi Arabia' },
+  { code: 'DZ', name: 'Algeria' },
 ];
 
 const REGION_CODES = new Set(CATALOG_REGIONS.map((r) => r.code));
