@@ -34,7 +34,10 @@ export const getAdsReady = (): boolean => initialized;
 
 export const subscribeAdsReady = (listener: (ready: boolean) => void) => {
   readyListeners.add(listener);
-  return () => readyListeners.delete(listener);
+  listener(initialized);
+  return () => {
+    readyListeners.delete(listener);
+  };
 };
 
 const resolveLoadWaiters = (ready: boolean) => {
