@@ -19,9 +19,10 @@ import {
 } from '@/src/hooks/useSubtitleSettings';
 import { SUBTITLE_LANGUAGES } from '@/src/constants/languages';
 import { TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 
 /** Open the OS caption / accessibility screen where native subtitle style lives. */
-const openDeviceCaptionSettings = async () => {
+const openDeviceCaptionSettings = async (unableTitle: string, instructions: string) => {
   try {
     if (Platform.OS === 'android') {
       await IntentLauncher.startActivityAsync(
@@ -37,8 +38,8 @@ const openDeviceCaptionSettings = async () => {
       await Linking.openSettings();
     } catch {
       Alert.alert(
-        'Unable to open settings',
-        'Open your device Settings and look for Captions / Accessibility to change native subtitle style.',
+        unableTitle,
+        instructions,
       );
     }
   }
@@ -69,6 +70,7 @@ export const SubtitleSettingsScreen = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   const { settings, update, reset } = useSubtitleSettings();
+  const { t, isRTL } = useAppLanguage();
 
   const bumpFont = (dir: -1 | 1) => {
     const idx = FONT_STEPS.indexOf(settings.fontSize);
@@ -93,17 +95,17 @@ export const SubtitleSettingsScreen = () => {
 
   return (
     <Box className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-      <HStack space="md" className="items-center px-4 py-3">
+      <HStack space="md" className={`items-center px-4 py-3 ${isRTL ? "flex-row-reverse" : ""}`}>
         <Focusable
           onPress={() => navigation.goBack()}
           hitSlop={12}
           className="rounded-full"
           focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
         >
-          <Icon as={ArrowLeft} size="xl" className="text-foreground" />
+          <Icon as={ArrowLeft} size="xl" className="text-foreground" style={isRTL ? { transform: [{ scaleX: -1 }] } : undefined} />
         </Focusable>
         <Heading size="xl" bold className="text-foreground">
-          Subtitles
+          {t('subtitles')}
         </Heading>
       </HStack>
 
@@ -131,14 +133,14 @@ export const SubtitleSettingsScreen = () => {
                     : null),
                 }}
               >
-                Sample subtitle preview
+                {t('subtitlePreview')}
               </Text>
             </Box>
           </Box>
         )}
 
         <VStack space="xl" className="pb-10">
-          <SettingRow label="Subtitle rendering">
+          <SettingRow label={t('subtitleRendering')}>
             <VStack space="sm">
               <Box className="flex-row flex-wrap" style={{ gap: 8 }}>
                 {RENDER_MODE_OPTIONS.map((opt) => {
@@ -157,23 +159,19 @@ export const SubtitleSettingsScreen = () => {
                             : 'text-foreground'
                         }
                       >
-                        {opt.label}
+                        {t(opt.value === 'component' ? 'appCaptions' : 'nativeCaptions')}
                       </ButtonText>
                     </Button>
                   );
                 })}
               </Box>
               <Text size="xs" className="text-muted-foreground">
-                {
-                  RENDER_MODE_OPTIONS.find(
-                    (o) => o.value === settings.renderMode,
-                  )?.hint
-                }
+                {t(settings.renderMode === 'component' ? 'appCaptionsHint' : 'nativeCaptionsHint')}
               </Text>
             </VStack>
           </SettingRow>
 
-          <SettingRow label="Default language">
+          <SettingRow label={t('defaultLanguage')}>
             <Box className="flex-row flex-wrap" style={{ gap: 8 }}>
               {SUBTITLE_LANGUAGES.map((lang) => {
                 const active = settings.defaultLanguage === lang.code;
@@ -199,7 +197,7 @@ export const SubtitleSettingsScreen = () => {
 
           {settings.renderMode === 'component' ? (
             <>
-              <SettingRow label="Font size">
+              <SettingRow label={t('fontSize')}>
                 <HStack space="md" className="items-center">
                   <Button
                     size="sm"
@@ -221,7 +219,7 @@ export const SubtitleSettingsScreen = () => {
                 </HStack>
               </SettingRow>
 
-              <SettingRow label="Text color">
+              <SettingRow label={t('textColor')}>
                 <HStack space="sm">
                   {TEXT_COLORS.map((c) => (
                     <ColorSwatch
@@ -234,7 +232,7 @@ export const SubtitleSettingsScreen = () => {
                 </HStack>
               </SettingRow>
 
-              <SettingRow label="Background">
+              <SettingRow label={t('background')}>
                 <HStack space="sm">
                   {BG_COLORS.map((c) => (
                     <ColorSwatch
@@ -247,7 +245,7 @@ export const SubtitleSettingsScreen = () => {
                 </HStack>
               </SettingRow>
 
-              <SettingRow label="Background opacity">
+              <SettingRow label={t('backgroundOpacity')}>
                 <HStack space="md" className="items-center">
                   <Button
                     size="sm"
@@ -269,7 +267,7 @@ export const SubtitleSettingsScreen = () => {
                 </HStack>
               </SettingRow>
 
-              <SettingRow label="Bold">
+              <SettingRow label={t('bold')}>
                 <Button
                   size="sm"
                   variant={settings.bold ? 'default' : 'outline'}
@@ -283,12 +281,12 @@ export const SubtitleSettingsScreen = () => {
                         : 'text-foreground'
                     }
                   >
-                    {settings.bold ? 'On' : 'Off'}
+                    {settings.bold ? t('on') : t('off')}
                   </ButtonText>
                 </Button>
               </SettingRow>
 
-              <SettingRow label="Text shadow">
+              <SettingRow label={t('textShadow')}>
                 <Button
                   size="sm"
                   variant={settings.textShadow ? 'default' : 'outline'}
@@ -302,7 +300,7 @@ export const SubtitleSettingsScreen = () => {
                         : 'text-foreground'
                     }
                   >
-                    {settings.textShadow ? 'On' : 'Off'}
+                    {settings.textShadow ? t('on') : t('off')}
                   </ButtonText>
                 </Button>
               </SettingRow>
@@ -310,8 +308,7 @@ export const SubtitleSettingsScreen = () => {
           ) : (
             <VStack space="md">
               <Text size="sm" className="text-muted-foreground">
-                Font size and opacity apply in-app on Android. Color, background,
-                and edge style still come from your device caption settings.
+{t('nativeStyleNote')}
               </Text>
 
               <SettingRow label="Font size">
@@ -336,7 +333,7 @@ export const SubtitleSettingsScreen = () => {
                 </HStack>
               </SettingRow>
 
-              <SettingRow label="Opacity">
+              <SettingRow label={t('backgroundOpacity')}>
                 <HStack space="md" className="items-center">
                   <Button
                     size="sm"
@@ -358,18 +355,18 @@ export const SubtitleSettingsScreen = () => {
                 </HStack>
               </SettingRow>
 
-              <SettingRow label="Device caption style">
+              <SettingRow label={t('deviceCaptionStyle')}>
                 <Button
                   size="sm"
                   variant="outline"
                   onPress={() => {
-                    void openDeviceCaptionSettings();
+                    void openDeviceCaptionSettings(t('unableOpenSettings'), t('openDeviceSettingsHint'));
                   }}
                 >
                   <ButtonText className="text-foreground">
                     {Platform.OS === 'android'
-                      ? 'Open caption settings'
-                      : 'Open device settings'}
+                      ? t('openCaptionSettings')
+                      : t('openDeviceSettings')}
                   </ButtonText>
                 </Button>
               </SettingRow>
@@ -377,7 +374,7 @@ export const SubtitleSettingsScreen = () => {
           )}
 
           <Button variant="outline" onPress={reset} className="mt-4">
-            <ButtonText>Reset to defaults</ButtonText>
+            <ButtonText>{t('resetDefaults')}</ButtonText>
           </Button>
         </VStack>
       </ScrollView>
