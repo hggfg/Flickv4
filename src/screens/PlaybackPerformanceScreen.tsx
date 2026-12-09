@@ -18,6 +18,7 @@ import {
   formatMemoryGb,
 } from '@/src/utils/deviceRecommendations';
 import { TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 
 const formatSeconds = (seconds: number): string => {
   if (seconds < 60) return `${seconds}s`;
@@ -30,6 +31,7 @@ const formatSeconds = (seconds: number): string => {
 export const PlaybackPerformanceScreen = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
+  const { t, isRTL } = useAppLanguage();
   const {
     deviceTotalMemory,
     recommendedForwardBufferSeconds,
@@ -47,17 +49,17 @@ export const PlaybackPerformanceScreen = () => {
 
   return (
     <Box className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-      <HStack space="md" className="items-center px-4 py-3">
+      <HStack space="md" className={`items-center px-4 py-3 ${isRTL ? "flex-row-reverse" : ""}`}>
         <Focusable
           onPress={() => navigation.goBack()}
           hitSlop={12}
           className="rounded-full"
           focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
         >
-          <Icon as={ArrowLeft} size="xl" className="text-foreground" />
+          <Icon as={ArrowLeft} size="xl" className="text-foreground" style={isRTL ? { transform: [{ scaleX: -1 }] } : undefined} />
         </Focusable>
         <Heading size="xl" bold className="text-foreground">
-          Buffering
+          {t('bufferingSettingsTitle')}
         </Heading>
       </HStack>
 
@@ -67,23 +69,19 @@ export const PlaybackPerformanceScreen = () => {
             <Icon as={Cpu} className="text-muted-foreground" />
             <VStack className="flex-1">
               <Text size="sm" className="text-foreground">
-                This device has {formatMemoryGb(deviceTotalMemory)} of RAM.
+                {t('deviceRam').replace('{memory}', formatMemoryGb(deviceTotalMemory))}
               </Text>
               <Text size="xs" className="text-muted-foreground">
-                Recommended forward buffer:{' '}
+                {t('recommendedForwardBuffer')}{' '}
                 {formatSeconds(recommendedForwardBufferSeconds)}
               </Text>
             </VStack>
           </HStack>
 
           <VStack space="sm">
-            <Text className="text-muted-foreground">Forward buffer</Text>
+            <Text className="text-muted-foreground">{t('forwardBuffer')}</Text>
             <Text size="sm" className="text-muted-foreground">
-              How much upcoming video the player reads ahead of the playhead.
-              A larger window means fewer stalls on spotty connections, but
-              uses more memory — the recommendation above is tuned for this
-              device&apos;s RAM so it shouldn&apos;t need changing on most
-              devices.
+{t('forwardBufferDescription')}
             </Text>
 
             <HStack space="sm" className="mt-2">
@@ -97,7 +95,7 @@ export const PlaybackPerformanceScreen = () => {
                     isAuto ? 'text-primary-foreground' : 'text-foreground'
                   }
                 >
-                  Auto (recommended)
+                  {t('autoRecommended')}
                 </ButtonText>
               </Button>
               <Button
@@ -114,7 +112,7 @@ export const PlaybackPerformanceScreen = () => {
                     !isAuto ? 'text-primary-foreground' : 'text-foreground'
                   }
                 >
-                  Custom
+                  {t('custom')}
                 </ButtonText>
               </Button>
             </HStack>
@@ -154,7 +152,7 @@ export const PlaybackPerformanceScreen = () => {
             onPress={() => setForwardBufferSeconds(null)}
           >
             <ButtonIcon as={RotateCcw} />
-            <ButtonText>Reset to recommended</ButtonText>
+            <ButtonText>{t('resetRecommended')}</ButtonText>
           </Button>
         </VStack>
       </ScrollView>
