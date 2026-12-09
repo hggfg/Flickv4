@@ -157,6 +157,7 @@ jobs:
 
   ios:
     name: iOS IPA
+    if: false # Temporarily disabled; Android APK builds remain enabled.
     needs: version
     runs-on: macos-15
     timeout-minutes: 90
