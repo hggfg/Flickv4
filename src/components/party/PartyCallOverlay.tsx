@@ -7,7 +7,7 @@ import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { Focusable } from '@/src/components/Focusable';
 import type { PartyRtcRemote } from '@/src/hooks/usePartyRtc';
-import { FlickMacRtcView } from '@/src/native/FlickMacRtc';
+import { FlixMacRtcView } from '@/src/native/FlickMacRtc';
 import { isMacCatalyst, TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
 
 const SPEAK_HOLD_MS = 1000;
@@ -119,8 +119,8 @@ export const PartyCallOverlay = ({
           className="text-foreground"
         />
       </Focusable>
-      {isMacCatalyst && FlickMacRtcView ? (
-        <FlickMacRtcView
+      {isMacCatalyst && FlixMacRtcView ? (
+        <FlixMacRtcView
           style={{
             width: hidden ? 1 : 80,
             height: hidden ? 1 : Math.min(280, 112 + remotes.length * 120),
