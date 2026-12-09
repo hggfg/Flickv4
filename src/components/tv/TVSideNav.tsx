@@ -14,7 +14,8 @@ import Animated, {
 import { VStack } from '@/components/ui/vstack';
 import { Box } from '@/components/ui/box';
 import { Icon } from '@/components/ui/icon';
-import { FlickLogo } from '@/src/components/FlickLogo';
+import { FlixLogo } from '@/src/components/FlickLogo';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 import { Text } from '@/components/ui/text';
 import { HStack } from '@/components/ui/hstack';
 import { Focusable } from '@/src/components/Focusable';
@@ -58,6 +59,7 @@ const AnimatedVStack = Animated.createAnimatedComponent(VStack);
 export const TVSideNav = forwardRef<TVSideNavHandle, TVSideNavProps>(
   function TVSideNav({ activeTab, onTabChange }, ref) {
     const [collapsed, setCollapsed] = useState(true);
+    const { t, isRTL } = useAppLanguage();
     const width = useSharedValue(COLLAPSED_WIDTH);
     const activeTabRef = useRef<React.ComponentRef<typeof Focusable>>(null);
 
@@ -86,13 +88,13 @@ export const TVSideNav = forwardRef<TVSideNavHandle, TVSideNavProps>(
     return (
       <AnimatedVStack
         space="xl"
-        className={`h-full border-r border-border bg-card py-10 ${
+        className={`h-full ${isRTL ? 'border-l' : 'border-r'} border-border bg-card py-10 ${
           collapsed ? 'items-center px-3' : 'px-6'
         }`}
         style={animatedStyle}
       >
         <Box className={collapsed ? 'mb-8 h-10 w-10' : 'mb-8 h-16 w-20'}>
-          <FlickLogo
+          <FlixLogo
             width={collapsed ? 40 : 80}
             height={collapsed ? 40 : 64}
           />
