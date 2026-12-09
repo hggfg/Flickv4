@@ -21,6 +21,7 @@ import { DownloadsProvider } from '@/src/hooks/useDownloads';
 import { WatchPartyProvider } from '@/src/hooks/useWatchParty';
 import { DownloadResolverHost } from '@/src/components/DownloadResolverHost';
 import { UpdateChecker } from '@/src/components/UpdateChecker';
+import { AdMobProvider } from '@/src/ads/AdMobProvider';
 import { lockPortrait } from '@/src/utils/orientation';
 import { bootstrapDownloadPermissions } from '@/src/utils/downloadPermissions';
 import '@/global.css';
@@ -40,6 +41,7 @@ const AppContent = () => {
     <GestureHandlerRootView style={{ flex: 1, direction: isRTL ? 'rtl' : 'ltr' }}>
       <SafeAreaProvider>
         <GluestackUIProvider mode="dark">
+          <AdMobProvider>
           <ServersProvider>
             <MyListProvider>
               <CatalogRegionProvider>
@@ -70,6 +72,7 @@ const AppContent = () => {
               </CatalogRegionProvider>
             </MyListProvider>
           </ServersProvider>
+          </AdMobProvider>
         </GluestackUIProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
