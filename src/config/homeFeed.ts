@@ -175,24 +175,6 @@ export const buildHomeFeed = (
   },
   ];
 
-  if (region === 'DZ') {
-    rows.unshift(
-      {
-        id: 'algerian-movies',
-        title: 'Algerian Movies',
-        variant: 'standard',
-        query: { kind: 'originCountryMovies', country: 'DZ' },
-        wave: 2,
-      },
-      {
-        id: 'algerian-tv',
-        title: 'Algerian TV Series',
-        variant: 'standard',
-        query: { kind: 'originCountryTv', country: 'DZ' },
-        wave: 2,
-      },
-    );
-  }
 
   return rows;
 };
