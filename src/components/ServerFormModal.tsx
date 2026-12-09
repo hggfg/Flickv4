@@ -349,16 +349,6 @@ export const ServerFormModal = ({
                 </HStack>
                 <Text size="xs" className="-mt-2 text-muted-foreground">
                   {t('serverTypeHelp')}
-                  {' '}
-                  <Text size="xs" className="text-foreground">
-                    movie
-                  </Text>
-                  {' / '}
-                  <Text size="xs" className="text-foreground">
-                    tv
-                  </Text>
-                  {' '}
-                 
                 </Text>
 
                 <VStack space="xs">
