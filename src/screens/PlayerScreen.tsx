@@ -907,8 +907,8 @@ export const PlayerScreen = ({
         >
           <Text size="xs" className="text-muted-foreground">
             {debugStreamFound
-              ? 'Stream found — playing in WebView (debug)'
-              : `Finding stream… (debug, no timeout)${triedServerIds.size ? ` — trying ${activeServer.name}` : ''}`}
+              ? t('streamFoundDebug')
+              : `${t('findingStreamDebug')}${triedServerIds.size ? ` — ${t('tryingLabel')} ${activeServer.name}` : ''}`}
           </Text>
         </Center>
       ) : (
@@ -916,10 +916,10 @@ export const PlayerScreen = ({
           <Spinner size="large" color="#E50914" />
           <Text className="mt-4 text-muted-foreground">
             {tryingStreamflixSource
-              ? `Trying ${tryingStreamflixSource.name}…`
+              ? t('tryingSource').replace('{source}', tryingStreamflixSource.name)
               : triedServerIds.size
-                ? `Trying ${activeServer.name}…`
-                : 'Finding stream…'}
+                ? t('tryingServer').replace('{server}', activeServer.name)
+                : t('findingStreamLabel')}
           </Text>
         </Center>
       )}
