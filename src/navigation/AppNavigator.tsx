@@ -1,6 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
-import { useAdMob } from '@/src/ads/AdMobProvider';
-import { interstitialAd, AdEventType } from '@/src/ads/InterstitialAdController';
+import { useState } from 'react';
 import {
   NavigationContainer,
   DarkTheme,
@@ -55,53 +53,9 @@ const navTheme = {
 
 export const AppNavigator = () => {
   const [routeName, setRouteName] = useState<string | undefined>();
-  const { adsReady } = useAdMob();
-  const interstitialLoaded = useRef(false);
-  const eligibleTransitions = useRef(0);
-  const lastInterstitialAt = useRef(0);
-  const previousRoute = useRef<string | undefined>();
-
-  useEffect(() => {
-    if (!adsReady) return;
-    const unsubscribeLoaded = interstitialAd.addAdEventListener(AdEventType.LOADED, () => {
-      interstitialLoaded.current = true;
-    });
-    const unsubscribeClosed = interstitialAd.addAdEventListener(AdEventType.CLOSED, () => {
-      interstitialLoaded.current = false;
-      interstitialAd.load();
-    });
-    const unsubscribeFailed = interstitialAd.addAdEventListener(AdEventType.ERROR, () => {
-      interstitialLoaded.current = false;
-    });
-    interstitialAd.load();
-    return () => {
-      unsubscribeLoaded();
-      unsubscribeClosed();
-      unsubscribeFailed();
-    };
-  }, [adsReady]);
   const syncRoute = () => {
     if (!navigationRef.isReady()) return;
-    const nextRoute = navigationRef.getCurrentRoute()?.name;
-    setRouteName(nextRoute);
-    const previous = previousRoute.current;
-    previousRoute.current = nextRoute;
-    if (!adsReady || !previous || !nextRoute) return;
-    const excluded = new Set(['Splash', 'Player', 'LivePlayer']);
-    if (excluded.has(previous) || excluded.has(nextRoute)) return;
-    eligibleTransitions.current += 1;
-    const now = Date.now();
-    if (eligibleTransitions.current >= 5 &&
-        now - lastInterstitialAt.current >= 5 * 60 * 1000 &&
-        interstitialLoaded.current) {
-      eligibleTransitions.current = 0;
-      lastInterstitialAt.current = now;
-      interstitialLoaded.current = false;
-      void interstitialAd.show().catch((error) => {
-        console.warn('[AdMob] Interstitial could not be shown:', error);
-        interstitialAd.load();
-      });
-    }
+    setRouteName(navigationRef.getCurrentRoute()?.name);
   };
 
   return (
