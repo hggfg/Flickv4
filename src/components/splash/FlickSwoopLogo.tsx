@@ -15,19 +15,17 @@ import Animated, {
 import Svg, { ClipPath, Defs, G, Mask, Path, Rect } from 'react-native-svg';
 
 /** Paths copied from `assets/images/logo-full.svg` (FLICK wordmark). */
-export const LOGO_VB_W = 1704;
-export const LOGO_VB_H = 789;
-export const LOGO_WIDTH_RATIO = 0.35;
+export const LOGO_VB_W = 876;
+export const LOGO_VB_H = 378;
+export const LOGO_WIDTH_RATIO = 0.55;
 export const LOGO_MAX_WIDTH = 320;
 
-const F_PATH =
-  'M332.408 0.5V113.857H126.586V331.953H288.06V445.311H126.586V761.917L126.176 761.992L66.0957 772.99L1.1123 787.987L0.5 788.129V0.5H332.408Z';
-const L_PATH =
-  'M494.292 0.5V586.475L683.475 577.001L684 576.975V693.45L683.552 693.497L378.552 725.497L378 725.556V0.5H494.292Z';
-const I_PATH = 'M842 0.5V686.5H730V0.5H842Z';
-const X_PATH = 'M923 144 L1077 16 L1607 646 L1453 774 Z M1607 144 L1453 16 L923 646 L1077 774 Z';
+const F_PATH = 'M202,1 L1,1 L1,377 L75,362 L75,205 L77,203 L176,199 L176,139 L86,141 L75,139 L75,61 L77,59 L201,58Z';
+const L_PATH = 'M230,1 L228,5 L229,353 L317,344 L431,337 L431,269 L298,275 L297,1Z';
+const I_PATH = 'M456,1 L460,335 L538,335 L539,252 L535,1Z';
+const X_PATH = 'M872,1 L793,3 L729,112 L725,110 L682,21 L671,3 L587,4 L680,171 L679,176 L587,334 L588,337 L670,343 L726,243 L784,359 L875,376 L854,331 L773,174 L778,161Z';
 
-const FILL = '#E50914';
+const FILL = '#F70207';
 const STROKE_MS = 250;
 const STAGGER_MS = 145;
 const HOLD_AFTER_F_MS = 150;
@@ -122,21 +120,21 @@ const F_CENTER_X = (F_MIN_X + F_MAX_X) / 2;
 const VB_CENTER_X = LOGO_VB_W / 2;
 const F_OFFSET_VB = F_CENTER_X - VB_CENTER_X;
 
-const F_STEM_X = (0.5 + 126.586) / 2;
-const L_STEM_X = (378 + 494.292) / 2;
-const I_STEM_X = (730 + 842) / 2;
+const F_STEM_X = 38;
+const L_STEM_X = 270;
+const I_STEM_X = 497;
 
 const F_LETTER = packLetter(
   'flix-f',
   F_PATH,
   0,
   [
-    vLine(F_STEM_X, 0.5, 788.129, 132),
-    hLine(F_STEM_X, 332.408, (0.5 + 113.857) / 2, 120),
-    hLine(F_STEM_X, 288.06, (331.953 + 445.311) / 2, 120),
+    vLine(F_STEM_X, 1, 377, 74),
+    hLine(F_STEM_X, 202, 30, 58),
+    hLine(F_STEM_X, 176, 170, 58),
   ],
   undefined,
-  { x: 0, y: 0, width: 400, height: LOGO_VB_H },
+  { x: 0, y: 0, width: 215, height: LOGO_VB_H },
 );
 
 const ZOOM_START_MS = letterEndMs(F_LETTER) + HOLD_AFTER_F_MS;
@@ -150,24 +148,24 @@ const L_LETTER = packLetter(
   L_PATH,
   ZOOM_END_MS,
   [
-    vLine(L_STEM_X, 0.5, 725.556, 124),
-    dLine(L_STEM_X, (586.475 + 725.556) / 2, 684, (576.975 + 693.45) / 2, 130),
+    vLine(L_STEM_X, 1, 353, 72),
+    dLine(L_STEM_X, 310, 431, 303, 70),
   ],
   undefined,
-  { x: 330, y: 0, width: 420, height: LOGO_VB_H },
+  { x: 220, y: 0, width: 225, height: LOGO_VB_H },
 );
 const I_LETTER = packLetter(
   'flix-i',
   I_PATH,
   letterEndMs(L_LETTER),
-  [vLine(I_STEM_X, 0.5, 686.5, 120)],
+  [vLine(I_STEM_X, 1, 335, 78)],
   undefined,
-  { x: 680, y: 0, width: 220, height: LOGO_VB_H },
+  { x: 450, y: 0, width: 100, height: LOGO_VB_H },
 );
 const X_LETTER = packLetter(
   'flix-x', X_PATH, letterEndMs(I_LETTER),
-  [dLine(1000,80,1530,710,230,'round'), dLine(1530,80,1000,710,230,'round')],
-  undefined, {x:850,y:0,width:854,height:LOGO_VB_H},
+  [dLine(625, 24, 835, 350, 66, 'round'), dLine(835, 24, 625, 340, 66, 'round')],
+  undefined, {x:570,y:0,width:306,height:LOGO_VB_H},
 );
 const LETTERS = [F_LETTER, L_LETTER, I_LETTER, X_LETTER];
 export const TOTAL_MS = Math.max(letterEndMs(X_LETTER), SLIDE_END_MS);
