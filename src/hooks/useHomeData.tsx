@@ -75,6 +75,8 @@ export const HomeDataProvider = ({ children }: { children: ReactNode }) => {
   const feed = useMemo(() => {
     const regionName = getRegionName(region);
     const translations: Record<string, Record<'ar' | 'fr', string>> = {
+      'algerian-movies': { ar: 'أفلام جزائرية', fr: 'Films algériens' },
+      'algerian-tv': { ar: 'مسلسلات جزائرية', fr: 'Séries algériennes' },
       'top-10-movies-regional': { ar: `أفضل 10 أفلام في ${regionName}`, fr: `Top 10 des films en ${regionName}` },
       netflix: { ar: 'الأكثر رواجاً على Netflix', fr: 'Populaire sur Netflix' },
       'top-10-movies-worldwide': { ar: 'أفضل 10 أفلام عالمياً', fr: 'Top 10 des films dans le monde' },

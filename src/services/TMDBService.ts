@@ -111,6 +111,22 @@ class TMDBServiceImpl {
     });
   }
 
+  discoverMoviesByOriginCountry(country: string, page = 1) {
+    return this.request<TMDBResponse<Movie>>('/discover/movie', {
+      with_origin_country: country,
+      sort_by: 'popularity.desc',
+      page,
+    });
+  }
+
+  discoverTVByOriginCountry(country: string, page = 1) {
+    return this.request<TMDBResponse<TVShow>>('/discover/tv', {
+      with_origin_country: country,
+      sort_by: 'popularity.desc',
+      page,
+    });
+  }
+
   getTopRatedMovies(page = 1) {
     return this.request<TMDBResponse<Movie>>('/movie/top_rated', { page });
   }

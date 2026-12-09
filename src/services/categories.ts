@@ -9,6 +9,8 @@ import type { MediaItem, Movie, TVShow } from '@/src/types';
 export type CategoryQuery =
   | { kind: 'trendingMovies' }
   | { kind: 'trendingTv' }
+  | { kind: 'originCountryMovies'; country: string }
+  | { kind: 'originCountryTv'; country: string }
   | { kind: 'popularMovies'; region: string }
   | { kind: 'popularTv'; region: string }
   | { kind: 'genreMovie'; genreId: number; region: string }
@@ -52,6 +54,14 @@ export const fetchCategoryPage = async (
     }
     case 'trendingTv': {
       const res = await TMDBService.getTrendingTVShows(page);
+      return tagMedia(res.results, 'tv');
+    }
+    case 'originCountryMovies': {
+      const res = await TMDBService.discoverMoviesByOriginCountry(query.country, page);
+      return tagMedia(res.results, 'movie');
+    }
+    case 'originCountryTv': {
+      const res = await TMDBService.discoverTVByOriginCountry(query.country, page);
       return tagMedia(res.results, 'tv');
     }
     case 'popularMovies': {

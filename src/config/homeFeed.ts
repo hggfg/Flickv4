@@ -25,7 +25,8 @@ export interface HomeRowSpec {
 export const buildHomeFeed = (
   region: string,
   regionName: string,
-): HomeRowSpec[] => [
+): HomeRowSpec[] => {
+  const rows: HomeRowSpec[] = [
   {
     id: 'top-10-movies-regional',
     title: `Top 10 Movies in ${regionName}`,
@@ -172,7 +173,29 @@ export const buildHomeFeed = (
     query: { kind: 'genreMovie', genreId: GENRE_IDS.thriller, region },
     wave: 2,
   },
-];
+  ];
+
+  if (region === 'DZ') {
+    rows.unshift(
+      {
+        id: 'algerian-movies',
+        title: 'Algerian Movies',
+        variant: 'standard',
+        query: { kind: 'originCountryMovies', country: 'DZ' },
+        wave: 2,
+      },
+      {
+        id: 'algerian-tv',
+        title: 'Algerian TV Series',
+        variant: 'standard',
+        query: { kind: 'originCountryTv', country: 'DZ' },
+        wave: 2,
+      },
+    );
+  }
+
+  return rows;
+};
 
 export const buildBrowseChips = (
   region: string,
