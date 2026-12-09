@@ -64,7 +64,7 @@ export const LIVE_TV_CONFIG = {
 
 export const UPDATE_CONFIG = {
   OWNER: process.env.EXPO_PUBLIC_UPDATE_REPO_OWNER || 'hggfg',
-  REPO: process.env.EXPO_PUBLIC_UPDATE_REPO_NAME || 'Flixv4',
+  REPO: process.env.EXPO_PUBLIC_UPDATE_REPO_NAME || 'Flickv4',
   API_BASE_URL: 'https://api.github.com',
   /** Minimum hours between automatic update checks. */
   CHECK_INTERVAL_HOURS: 24,
