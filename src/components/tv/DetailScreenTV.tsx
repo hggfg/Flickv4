@@ -41,6 +41,7 @@ import type { ComingSoonResult } from '@/src/utils/comingSoon';
 import type { DownloadJob } from '@/src/services/DownloadService';
 import { getGridColumns } from '@/src/utils/responsive';
 import { TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 import {
   getTitle,
   type CastMember,
@@ -141,6 +142,7 @@ export const DetailScreenTV = ({
   onLoadMoreSimilar,
   onPressSimilar,
 }: DetailScreenTVProps) => {
+  const { t } = useAppLanguage();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const heroHeight = height * 0.5;
@@ -263,7 +265,7 @@ export const DetailScreenTV = ({
                 }
               >
                 <ButtonIcon as={Play} className="text-background" />
-                <ButtonText className="text-background">Play</ButtonText>
+                <ButtonText className="text-background">{t('playLabel')}</ButtonText>
               </Button>
             )}
 
@@ -284,12 +286,12 @@ export const DetailScreenTV = ({
 
             <ActionIcon
               icon={isInList(item) ? Check : Plus}
-              label="My List"
+              label={t('myListLabel')}
               onPress={() => onToggleList(item)}
             />
-            <ActionIcon icon={Share2} label="Share" onPress={onShare} />
+            <ActionIcon icon={Share2} label={t('shareLabel')} onPress={onShare} />
             {onStartParty && (
-              <ActionIcon icon={Users} label="Watch party" onPress={onStartParty} />
+              <ActionIcon icon={Users} label={t('watchParty')} onPress={onStartParty} />
             )}
           </HStack>
 
@@ -326,13 +328,13 @@ export const DetailScreenTV = ({
         >
           {!movie && (
             <TabButton
-              label="Episodes"
+              label={t('episodesTab')}
               active={tab === 'episodes'}
               onPress={() => setTab('episodes')}
             />
           )}
           <TabButton
-            label="More Like This"
+            label={t('moreLikeThisTab')}
             active={tab === 'similar'}
             onPress={() => setTab('similar')}
           />
