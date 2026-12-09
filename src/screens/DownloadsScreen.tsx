@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { FlatList } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -25,6 +25,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { Focusable } from '@/src/components/Focusable';
 import { ConfirmDialog } from '@/src/components/ConfirmDialog';
 import { useDownloads } from '@/src/hooks/useDownloads';
+import { showInterstitialBeforePlayback } from '@/src/services/ads';
 import { formatBytes, type DownloadJob } from '@/src/services/DownloadService';
 import { TMDBService } from '@/src/services/TMDBService';
 import { getTitle, type MediaItem } from '@/src/types';
@@ -165,21 +166,28 @@ export const DownloadsScreen = () => {
   const [pendingDelete, setPendingDelete] = useState<DownloadJob | null>(null);
 
   const entries = useMemo(() => groupJobs(jobs), [jobs]);
+  const playbackInProgress = useRef(false);
 
   const play = useCallback(
-    (job: DownloadJob) => {
-      if (job.status !== 'completed') return;
-      navigation.navigate('Player', {
-        item: job.item,
-        title: job.title,
-        localSourceId: job.id,
-        season: job.season,
-        episode: job.episode,
-        subtitle:
-          job.season != null && job.episode != null
-            ? `S${job.season} E${job.episode}`
-            : undefined,
-      });
+    async (job: DownloadJob) => {
+      if (job.status !== 'completed' || playbackInProgress.current) return;
+      playbackInProgress.current = true;
+      try {
+        await showInterstitialBeforePlayback();
+        navigation.navigate('Player', {
+          item: job.item,
+          title: job.title,
+          localSourceId: job.id,
+          season: job.season,
+          episode: job.episode,
+          subtitle:
+            job.season != null && job.episode != null
+              ? `S${job.season} E${job.episode}`
+              : undefined,
+        });
+      } finally {
+        playbackInProgress.current = false;
+      }
     },
     [navigation],
   );
@@ -191,7 +199,7 @@ export const DownloadsScreen = () => {
       } else if (job.status === 'paused' || job.status === 'failed') {
         void resume(job.id);
       } else if (job.status === 'completed') {
-        play(job);
+        void play(job);
       }
     },
     [pause, resume, play],
@@ -222,7 +230,7 @@ export const DownloadsScreen = () => {
                 job={entry.job}
                 onPrimary={() => primaryAction(entry.job)}
                 onDelete={() => setPendingDelete(entry.job)}
-                onPlay={() => play(entry.job)}
+                onPlay={() => { void play(entry.job); }}
               />
             ) : (
               <DownloadGroupCard
