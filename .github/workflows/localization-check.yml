@@ -1,0 +1,29 @@
+name: Localization TypeScript Check
+
+on:
+  push:
+    branches:
+      - flix-full-localization
+  pull_request:
+    branches:
+      - v2.x.x
+
+concurrency:
+  group: localization-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  typecheck:
+    name: TypeScript validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Check TypeScript
+        run: npx tsc --noEmit
