@@ -3,6 +3,7 @@ import { Box } from '@/components/ui/box';
 import { Heading } from '@/components/ui/heading';
 import { Text } from '@/components/ui/text';
 import { VStack } from '@/components/ui/vstack';
+import { useAppLanguage } from '@/src/hooks/useAppLanguage';
 
 type Block =
   | { type: 'heading'; level: 1 | 2 | 3; text: string }
@@ -172,7 +173,8 @@ const InlineText = ({
  * Covers headings, lists, fenced code, links, and common inline marks.
  */
 export const ChangelogMarkdown = ({ source }: { source: string }) => {
-  const blocks = parseBlocks(source.trim() || 'No release notes available.');
+  const { t } = useAppLanguage();
+  const blocks = parseBlocks(source.trim() || t('noReleaseNotesAvailable'));
 
   return (
     <VStack space="sm">
@@ -221,13 +223,16 @@ export const ChangelogMarkdown = ({ source }: { source: string }) => {
 
 export const ChangelogSection = ({
   notes,
-  title = "What's new",
+  title,
 }: {
   notes: string;
   title?: string;
-}) => (
-  <VStack space="xs" className="rounded-lg bg-background/40 p-4">
-    <Text className="font-semibold text-foreground">{title}</Text>
-    <ChangelogMarkdown source={notes} />
-  </VStack>
-);
+}) => {
+  const { t } = useAppLanguage();
+  return (
+    <VStack space="xs" className="rounded-lg bg-background/40 p-4">
+      <Text className="font-semibold text-foreground">{title ?? t('whatsNew')}</Text>
+      <ChangelogMarkdown source={notes} />
+    </VStack>
+  );
+};
