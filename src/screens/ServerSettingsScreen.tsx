@@ -173,8 +173,8 @@ export const ServerSettingsScreen = () => {
                 >
                   <ToastTitle>
                     {resolved
-                      ? `${server.name} works`
-                      : `${server.name} test failed`}
+                      ? `${server.name} ${t('serverWorks')}`
+                      : `${server.name} ${t('serverTestFailed')}`}
                   </ToastTitle>
                   <ToastDescription>
                     {resolved
@@ -230,21 +230,19 @@ export const ServerSettingsScreen = () => {
           contentContainerStyle={{ paddingBottom: 40 }}
         >
           <Text size="sm" className="mb-4 text-muted-foreground">
-            Streams are resolved from the selected server using
+            {t('serverPatternIntro')}
             {'  '}
             <Text size="sm" className="text-foreground">
               {'{url}/{type}/{tmdbId}'}
             </Text>
             {'  '}
-            for movies and
+            {t('serverPatternMovies')}
             {'  '}
             <Text size="sm" className="text-foreground">
               {'{url}/{type}/{tmdbId}/{season}/{episode}'}
             </Text>
             {'  '}
-            for TV shows by default. Custom servers below can override
-            either pattern, and what &quot;movie&quot;/&quot;tv&quot; are
-            called in the URL.
+            {t('serverPatternTv')}
           </Text>
 
           <VStack space="sm" className="mb-4">
@@ -345,7 +343,7 @@ export const ServerSettingsScreen = () => {
             ? t('deleteServerMessage').replace('{name}', pendingDeleteServer.name)
             : ''
         }
-        confirmLabel="Delete"
+        confirmLabel={t('delete')}
         destructive
         onConfirm={() => {
           if (pendingDeleteServer) removeServer(pendingDeleteServer.id);
@@ -375,11 +373,14 @@ const ServerRow = ({
   onCancelTest: () => void;
   onEdit?: () => void;
   onRemove?: () => void;
-}) => (
-  <HStack className="items-center rounded-lg bg-card px-4 py-3">
+}) => {
+  const { t, isRTL } = useAppLanguage();
+
+  return (
+  <HStack className="items-center rounded-lg bg-card px-4 py-3" style={isRTL ? { flexDirection: "row-reverse" } : undefined}>
     <Focusable
       onPress={onSelect}
-      className="flex-1 flex-row items-center gap-3 rounded-md"
+      className="flex-1 flex-row items-center gap-3 rounded-md" style={isRTL ? { flexDirection: "row-reverse" } : undefined}
       focusedClassName={TV_FOCUS_BORDER_CLASSNAME}
     >
       <Box
@@ -390,11 +391,11 @@ const ServerRow = ({
         {active ? <Box className="h-2.5 w-2.5 rounded-full bg-primary" /> : null}
       </Box>
       <VStack>
-        <Text className="text-foreground">{server.name}</Text>
-        <Text size="xs" className="text-muted-foreground">
+        <Text className="text-foreground" style={isRTL ? { textAlign: "right" } : undefined}>{server.name}</Text>
+        <Text size="xs" className="text-muted-foreground" style={isRTL ? { textAlign: "right" } : undefined}>
           {server.url}
         </Text>
-        <Text size="2xs" className="text-muted-foreground">
+        <Text size="2xs" className="text-muted-foreground" style={isRTL ? { textAlign: "right" } : undefined}>
           {formatScraperTimeout(
             server.scraperTimeoutSeconds ?? DEFAULT_SCRAPER_TIMEOUT_SECONDS,
             t('noTimeout'),
@@ -444,7 +445,8 @@ const ServerRow = ({
       </Focusable>
     ) : null}
   </HStack>
-);
+  );
+};
 
 const styles = StyleSheet.create({
   flex1: { flex: 1 },
