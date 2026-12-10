@@ -20,7 +20,6 @@ let loaded = false;
 let loading = false;
 let showing = false;
 let lastShownAt = 0;
-let loadTimer: ReturnType<typeof setTimeout> | null = null;
 let showTimer: ReturnType<typeof setTimeout> | null = null;
 let showDone: (() => void) | null = null;
 const readyListeners = new Set<(ready: boolean) => void>();
@@ -63,8 +62,6 @@ const createInterstitial = () => {
   interstitial.addAdEventListener(AdEventType.LOADED, () => {
     loaded = true;
     loading = false;
-    if (loadTimer) clearTimeout(loadTimer);
-    loadTimer = null;
   });
   interstitial.addAdEventListener(AdEventType.OPENED, () => {
     lastShownAt = Date.now();
@@ -120,25 +117,16 @@ export const initializeAds = (): Promise<boolean> => {
 const waitForLoad = () =>
   new Promise<boolean>((resolve) => {
     if (loaded) return resolve(true);
-    if (!interstitial) return resolve(false);
-    if (loadTimer) clearTimeout(loadTimer);
-    loadTimer = setTimeout(() => {
-      loadTimer = null;
-      resolve(false);
-    }, LOAD_TIMEOUT_MS);
-    const unsubscribeLoaded = interstitial.addAdEventListener(AdEventType.LOADED, () => {
-      if (loadTimer) clearTimeout(loadTimer);
-      loadTimer = null;
-      unsubscribeLoaded();
-      resolve(true);
-    });
-    const unsubscribeError = interstitial.addAdEventListener(AdEventType.ERROR, () => {
-      if (loadTimer) clearTimeout(loadTimer);
-      loadTimer = null;
-      unsubscribeLoaded();
-      unsubscribeError();
-      resolve(false);
-    });
+    const startedAt = Date.now();
+    const poll = setInterval(() => {
+      if (loaded) {
+        clearInterval(poll);
+        resolve(true);
+      } else if (Date.now() - startedAt >= LOAD_TIMEOUT_MS) {
+        clearInterval(poll);
+        resolve(false);
+      }
+    }, 100);
     loadNextInterstitial();
   });
 
