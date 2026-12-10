@@ -23,6 +23,7 @@ import { mediaItemFromPartyContent } from '@/src/party/content';
 import { fetchPublicRooms } from '@/src/party/WatchPartyClient';
 import type { PublicRoomSummary } from '@/src/party/protocol';
 import { TMDBService } from '@/src/services/TMDBService';
+import { showInterstitialBeforePlayback } from '@/src/services/ads';
 import { getTitle } from '@/src/types';
 import { TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
 import type { RootStackParamList, RootStackScreenProps } from '@/src/navigation/types';
@@ -109,6 +110,7 @@ export const JoinPartyScreen = ({
         const item = await mediaItemFromPartyContent(room.content);
         const season = room.content.season;
         const episode = room.content.episode;
+        await showInterstitialBeforePlayback();
         navigation.replace('Player', {
           item,
           title:

@@ -1,3 +1,4 @@
+import { useCallback, useRef } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { FlatList } from 'react-native';
@@ -17,6 +18,7 @@ import {
   type FinishedMovieEntry,
 } from '@/src/hooks/useFinishedMovies';
 import { TMDBService } from '@/src/services/TMDBService';
+import { showInterstitialBeforePlayback } from '@/src/services/ads';
 import { getTitle } from '@/src/types';
 import { TV_FOCUS_BORDER_CLASSNAME } from '@/src/utils/tv';
 import type { RootStackParamList } from '@/src/navigation/types';
@@ -36,6 +38,23 @@ export const FinishedMoviesScreen = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<Nav>();
   const { entries, remove } = useFinishedMovies();
+  const playbackInProgress = useRef(false);
+  const play = useCallback(
+    async (item: FinishedMovieEntry['item']) => {
+      if (playbackInProgress.current) return;
+      playbackInProgress.current = true;
+      try {
+        await showInterstitialBeforePlayback();
+        navigation.navigate('Player', {
+          item,
+          title: getTitle(item),
+        });
+      } finally {
+        playbackInProgress.current = false;
+      }
+    },
+    [navigation],
+  );
 
   return (
     <Box className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
@@ -74,12 +93,9 @@ export const FinishedMoviesScreen = () => {
               onPress={() =>
                 navigation.navigate('Detail', { item: entry.item })
               }
-              onPlay={() =>
-                navigation.navigate('Player', {
-                  item: entry.item,
-                  title: getTitle(entry.item),
-                })
-              }
+              onPlay={() => {
+                void play(entry.item);
+              }}
               onDelete={() => remove(entry.item)}
               t={t}
               isRTL={isRTL}
