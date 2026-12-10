@@ -32,6 +32,14 @@ on:
         required: false
         type: boolean
         default: false
+      ads_mode:
+        description: Use Google demo ads for testing, or production AdMob units.
+        required: false
+        type: choice
+        options:
+          - production
+          - test
+        default: production
 
 concurrency:
   group: build-${{ github.workflow }}-${{ github.ref }}
@@ -125,6 +133,7 @@ jobs:
           admob_android_app_id: ${{ secrets.EXPO_PUBLIC_ADMOB_ANDROID_APP_ID }}
           admob_banner_ad_unit_id: ${{ secrets.EXPO_PUBLIC_ADMOB_BANNER_AD_UNIT_ID }}
           admob_interstitial_ad_unit_id: ${{ secrets.EXPO_PUBLIC_ADMOB_INTERSTITIAL_AD_UNIT_ID }}
+          ads_mode: ${{ github.event.inputs.ads_mode || 'production' }}
 
       - name: Setup Java
         uses: actions/setup-java@v4
