@@ -16,6 +16,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { Text } from '@/components/ui/text';
 import { VStack } from '@/components/ui/vstack';
 import { AppHeader } from '@/src/components/AppHeader';
+import { AdBanner } from '@/src/components/AdBanner';
 import { HeroCarousel } from '@/src/components/HeroCarousel';
 import { ContentRow } from '@/src/components/ContentRow';
 import { CatalogRow } from '@/src/components/CatalogRow';
@@ -279,7 +280,7 @@ export const HomeScreen = ({ sidebarRef }: HomeScreenProps = {}) => {
             />
           ))}
         </Box>
-        <Box style={{ height: insets.bottom + 16 }} />
+        <Box style={{ height: insets.bottom + 76 }} />
       </Animated.ScrollView>
 
       <Box className="absolute left-0 right-0 top-0" pointerEvents="box-none">
@@ -289,6 +290,7 @@ export const HomeScreen = ({ sidebarRef }: HomeScreenProps = {}) => {
           topInset={insets.top}
         />
       </Box>
+      <AdBanner />
     </Box>
   );
 };
