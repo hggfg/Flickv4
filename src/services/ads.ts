@@ -121,7 +121,7 @@ const createInterstitial = () => {
   });
   interstitial.addAdEventListener(AdEventType.ERROR, (error) => {
     console.warn('[Flix Ads] Interstitial failed:', error);
-    updateDiagnostics({ interstitial: 'فشل تحميل الإعلان البيني', lastError: String(error?.message ?? error) });
+    updateDiagnostics({ interstitial: 'فشل تحميل الإعلان البيني', lastError: String(error) });
     loaded = false;
     loading = false;
     completeShow();
@@ -151,7 +151,7 @@ export const initializeAds = (): Promise<boolean> => {
         await withTimeout(AdsConsent.gatherConsent(), CONSENT_TIMEOUT_MS, 'UMP consent gathering');
       } catch (error) {
         console.warn('[Flix Ads] UMP gatherConsent failed:', error);
-        updateDiagnostics({ consent: 'تعذر إكمال فحص الموافقة', lastError: String(error?.message ?? error) });
+        updateDiagnostics({ consent: 'تعذر إكمال فحص الموافقة', lastError: String(error) });
         // Continue to inspect the persisted consent state below.
       }
       const consent = await withTimeout(AdsConsent.getConsentInfo(), CONSENT_INFO_TIMEOUT_MS, 'UMP consent info');
@@ -175,7 +175,7 @@ export const initializeAds = (): Promise<boolean> => {
       return true;
     } catch (error) {
       console.warn('[Flix Ads] Initialization failed:', error);
-      updateDiagnostics({ sdk: 'فشل التهيئة', lastError: String(error?.message ?? error) });
+      updateDiagnostics({ sdk: 'فشل التهيئة', lastError: String(error) });
       notifyReady(false);
       return false;
     }
