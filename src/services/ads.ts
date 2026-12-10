@@ -64,6 +64,7 @@ const createInterstitial = () => {
   if (interstitial || !UNIT_ID) return;
   interstitial = InterstitialAd.createForAdRequest(UNIT_ID);
   interstitial.addAdEventListener(AdEventType.LOADED, () => {
+    console.info('[Flix Ads] Interstitial loaded');
     loaded = true;
     loading = false;
   });
@@ -77,7 +78,8 @@ const createInterstitial = () => {
     completeShow();
     loadNextInterstitial();
   });
-  interstitial.addAdEventListener(AdEventType.ERROR, () => {
+  interstitial.addAdEventListener(AdEventType.ERROR, (error) => {
+    console.warn('[Flix Ads] Interstitial failed:', error);
     loaded = false;
     loading = false;
     completeShow();
@@ -97,16 +99,27 @@ export const initializeAds = (): Promise<boolean> => {
       // on the consent UI or network; unavailable consent means no ad request.
       try {
         await AdsConsent.gatherConsent();
-      } catch {
+      } catch (error) {
+        console.warn('[Flix Ads] UMP gatherConsent failed:', error);
         // Continue to inspect the persisted consent state below.
       }
       const consent = await AdsConsent.getConsentInfo();
-      if (!consent.canRequestAds) return false;
+      console.info('[Flix Ads] UMP consent state:', {
+        canRequestAds: consent.canRequestAds,
+        status: consent.status,
+        isConsentFormAvailable: consent.isConsentFormAvailable,
+      });
+      if (!consent.canRequestAds) {
+        console.warn('[Flix Ads] Ads blocked: UMP canRequestAds is false');
+        return false;
+      }
       await mobileAds().initialize();
+      console.info('[Flix Ads] Google Mobile Ads SDK initialized');
       notifyReady(true);
       createInterstitial();
       return true;
-    } catch {
+    } catch (error) {
+      console.warn('[Flix Ads] Initialization failed:', error);
       notifyReady(false);
       return false;
     }
