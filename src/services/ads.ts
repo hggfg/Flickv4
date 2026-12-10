@@ -42,7 +42,7 @@ const readyListeners = new Set<(ready: boolean) => void>();
 const maskUnitId = (unitId: string) => {
   if (!unitId) return 'غير متوفر';
   if (TEST_ADS) return unitId;
-  return unitId.replace(/(ca-app-pub-\\d+\\/)\\d+$/, '$1••••');
+  return unitId.replace(/(ca-app-pub-\d+\/)\d+$/, '$1••••');
 };
 
 type AdsDiagnostics = {
@@ -177,7 +177,7 @@ export const initializeAds = (): Promise<boolean> => {
         await withTimeout(AdsConsent.gatherConsent(), CONSENT_TIMEOUT_MS, 'UMP consent gathering');
       } catch (error) {
         console.warn('[Flix Ads] UMP gatherConsent failed:', error);
-        updateDiagnostics({ consent: 'تعذر إكمال فحص الموافقة', lastError: String(error) });
+        updateDiagnostics({ consent: 'تعذر إكمال فحص الموافقة', interstitialError: String(error) });
         // Continue to inspect the persisted consent state below.
       }
       const consent = await withTimeout(AdsConsent.getConsentInfo(), CONSENT_INFO_TIMEOUT_MS, 'UMP consent info');
@@ -201,7 +201,7 @@ export const initializeAds = (): Promise<boolean> => {
       return true;
     } catch (error) {
       console.warn('[Flix Ads] Initialization failed:', error);
-      updateDiagnostics({ sdk: 'فشل التهيئة', lastError: String(error) });
+      updateDiagnostics({ sdk: 'فشل التهيئة', interstitialError: String(error) });
       notifyReady(false);
       return false;
     }
