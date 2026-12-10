@@ -143,7 +143,7 @@ const waitForLoad = () =>
   });
 
 export const showInterstitialBeforePlayback = async (): Promise<void> => {
-  if (!sdkReady || !interstitial || !loaded || showing || isTVLayout) return;
+  if (!sdkReady || !interstitial || showing || isTVLayout) return;
   if (AppState.currentState !== 'active') return;
 
   try {
@@ -154,6 +154,7 @@ export const showInterstitialBeforePlayback = async (): Promise<void> => {
     if (lastShownAt && Date.now() - lastShownAt < COOLDOWN_MS) return;
   }
 
+  if (!loaded) loadNextInterstitial();
   if (!(await waitForLoad()) || !interstitial || !loaded || showing) return;
   showing = true;
   await new Promise<void>((resolve) => {
