@@ -240,3 +240,14 @@ Any legal issues regarding content should be taken up with the actual file hosts
 ⭐ Star this repo if you find it useful!
 
 </div>
+
+
+## AdMob configuration
+
+Android release builds require these repository Actions secrets:
+
+- `EXPO_PUBLIC_ADMOB_ANDROID_APP_ID`
+- `EXPO_PUBLIC_ADMOB_BANNER_AD_UNIT_ID`
+- `EXPO_PUBLIC_ADMOB_INTERSTITIAL_AD_UNIT_ID`
+
+The Android build intentionally fails when the production App ID or ad unit IDs are missing. The app requests ads only after the Google UMP consent flow reports that requests are permitted. If consent, connectivity, or ad inventory is unavailable, the app continues without an ad. TV layouts do not display ads. No Google sample/test ad IDs are configured for release builds.
