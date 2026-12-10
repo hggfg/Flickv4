@@ -30,7 +30,7 @@ inputs:
   admob_interstitial_ad_unit_id:
     required: true
   ads_mode:
-    description: 'production' uses the account units; 'test' uses Google's demo units.
+    description: "production uses the account units; test uses Google's demo units."
     required: false
     default: production
 
