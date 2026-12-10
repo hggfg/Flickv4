@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { BannerAd as GoogleBannerAd, BannerAdSize } from 'react-native-google-mobile-ads';
-import { getAdsDiagnostics, getAdsReady, reportBannerAdStatus, subscribeAdsReady, subscribeAdsDiagnostics } from '@/src/services/ads';
+import { getAdsDiagnostics, getAdsReady, openAdsInspector, reportBannerAdStatus, subscribeAdsReady, subscribeAdsDiagnostics } from '@/src/services/ads';
 import { isTVLayout } from '@/src/utils/tv';
 
 const TEST_ADS = process.env.EXPO_PUBLIC_ADS_MODE === 'test';
@@ -72,6 +72,16 @@ export const AdBanner = () => {
           <Text style={styles.line}>معرّف الإعلان البيني: {diagnostics.interstitialUnit}</Text>
           <Text style={styles.line}>حالة الإعلان البيني: {diagnostics.interstitial}</Text>
           <Text style={styles.error}>خطأ الإعلان البيني: {diagnostics.interstitialError}</Text>
+          <Text style={styles.line}>حالة فاحص الإعلانات: {diagnostics.inspector}</Text>
+          <Pressable
+            accessibilityRole="button"
+            disabled={!ready}
+            onPress={() => { void openAdsInspector(); }}
+            style={({ pressed }) => [styles.inspectorButton, (!ready || pressed) ? styles.inspectorButtonMuted : null]}
+          >
+            <Text style={styles.inspectorButtonText}>فتح فاحص الإعلانات (Ad Inspector)</Text>
+          </Pressable>
+          {!ready ? <Text style={styles.line}>سيُتاح الفاحص بعد جاهزية خدمة Google.</Text> : null}
           {!showBanner ? <Text style={styles.line}>طلب الشريط غير مفعّل حالياً.</Text> : null}
         </View>
       ) : null}
@@ -89,6 +99,9 @@ const styles = StyleSheet.create({
   heading: { color: '#FFFFFF', fontSize: 12, fontWeight: '700', marginBottom: 4 },
   line: { color: '#FFFFFF', fontSize: 11, marginTop: 2 },
   error: { color: '#FF8A80', fontSize: 10, marginTop: 3 },
+  inspectorButton: { backgroundColor: '#D71920', borderRadius: 6, paddingHorizontal: 12, paddingVertical: 9, marginTop: 8, alignSelf: 'stretch', alignItems: 'center' },
+  inspectorButtonMuted: { opacity: 0.5 },
+  inspectorButtonText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
   container: {
     alignItems: 'center',
     backgroundColor: '#000000',
