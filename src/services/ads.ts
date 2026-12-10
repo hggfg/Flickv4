@@ -19,6 +19,7 @@ let interstitial: InterstitialAd | null = null;
 let loaded = false;
 let loading = false;
 let showing = false;
+let preparingToShow = false;
 let lastShownAt = 0;
 let showTimer: ReturnType<typeof setTimeout> | null = null;
 let showDone: (() => void) | null = null;
@@ -131,31 +132,45 @@ const waitForLoad = () =>
   });
 
 export const showInterstitialBeforePlayback = async (): Promise<void> => {
-  if (!sdkReady || !interstitial || showing || isTVLayout) return;
-  if (AppState.currentState !== 'active') return;
+  if (
+    !sdkReady ||
+    !interstitial ||
+    showing ||
+    preparingToShow ||
+    isTVLayout ||
+    AppState.currentState !== 'active'
+  ) return;
 
+  preparingToShow = true;
   try {
-    const stored = Number(await AsyncStorage.getItem(LAST_SHOWN_KEY));
-    const previous = Math.max(lastShownAt, Number.isFinite(stored) ? stored : 0);
-    if (previous && Date.now() - previous < COOLDOWN_MS) return;
-  } catch {
-    if (lastShownAt && Date.now() - lastShownAt < COOLDOWN_MS) return;
-  }
-
-  if (!loaded) loadNextInterstitial();
-  if (!(await waitForLoad()) || !interstitial || !loaded || showing) return;
-  showing = true;
-  await new Promise<void>((resolve) => {
-    showDone = resolve;
-    showTimer = setTimeout(completeShow, SHOW_TIMEOUT_MS);
     try {
-      void interstitial?.show().catch(() => {
+      const stored = Number(await AsyncStorage.getItem(LAST_SHOWN_KEY));
+      const previous = Math.max(lastShownAt, Number.isFinite(stored) ? stored : 0);
+      if (previous && Date.now() - previous < COOLDOWN_MS) return;
+    } catch {
+      if (lastShownAt && Date.now() - lastShownAt < COOLDOWN_MS) return;
+    }
+
+    if (!loaded) loadNextInterstitial();
+    if (!(await waitForLoad()) || !interstitial || !loaded || showing) return;
+
+    showing = true;
+    await new Promise<void>((resolve) => {
+      showDone = resolve;
+      showTimer = setTimeout(completeShow, SHOW_TIMEOUT_MS);
+      try {
+        void interstitial?.show().catch(() => {
+          loaded = false;
+          completeShow();
+        });
+      } catch {
         loaded = false;
         completeShow();
-      });
-    } catch {
-      loaded = false;
-      completeShow();
-    }
-  });
+      }
+    });
+  } catch {
+    // Ads are strictly optional: never block playback because of an ad error.
+  } finally {
+    preparingToShow = false;
+  }
 };
