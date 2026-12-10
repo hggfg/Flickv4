@@ -15,6 +15,18 @@ const LAST_SHOWN_KEY = '@flix/ads/last-interstitial-shown-at';
 const COOLDOWN_MS = 3 * 60 * 1000;
 const LOAD_TIMEOUT_MS = 10000;
 const SHOW_TIMEOUT_MS = 15000;
+const CONSENT_TIMEOUT_MS = 12000;
+const SDK_INIT_TIMEOUT_MS = 15000;
+const CONSENT_INFO_TIMEOUT_MS = 5000;
+
+const withTimeout = <T,>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> =>
+  new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`${label} timed out after ${timeoutMs}ms`)), timeoutMs);
+    promise.then(
+      (value) => { clearTimeout(timer); resolve(value); },
+      (error) => { clearTimeout(timer); reject(error); },
+    );
+  });
 
 let initialization: Promise<boolean> | null = null;
 let sdkReady = false;
@@ -107,12 +119,12 @@ export const initializeAds = (): Promise<boolean> => {
       // UMP refreshes consent status on each launch. Never block app startup
       // on the consent UI or network; unavailable consent means no ad request.
       try {
-        await AdsConsent.gatherConsent();
+        await withTimeout(AdsConsent.gatherConsent(), CONSENT_TIMEOUT_MS, 'UMP consent gathering');
       } catch (error) {
         console.warn('[Flix Ads] UMP gatherConsent failed:', error);
         // Continue to inspect the persisted consent state below.
       }
-      const consent = await AdsConsent.getConsentInfo();
+      const consent = await withTimeout(AdsConsent.getConsentInfo(), CONSENT_INFO_TIMEOUT_MS, 'UMP consent info');
       console.info('[Flix Ads] UMP consent state:', {
         canRequestAds: consent.canRequestAds,
         status: consent.status,
@@ -123,7 +135,7 @@ export const initializeAds = (): Promise<boolean> => {
         notifyReady(false);
         return false;
       }
-      await mobileAds().initialize();
+      await withTimeout(mobileAds().initialize(), SDK_INIT_TIMEOUT_MS, 'Google Mobile Ads SDK initialization');
       console.info('[Flix Ads] Google Mobile Ads SDK initialized');
       notifyReady(true);
       createInterstitial();
