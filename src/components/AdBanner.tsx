@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import { BannerAd as GoogleBannerAd, BannerAdSize } from 'react-native-google-mobile-ads';
-import { getAdsDiagnostics, getAdsReady, subscribeAdsReady, subscribeAdsDiagnostics } from '@/src/services/ads';
+import { getAdsDiagnostics, getAdsReady, reportBannerAdStatus, subscribeAdsReady, subscribeAdsDiagnostics } from '@/src/services/ads';
 import { isTVLayout } from '@/src/utils/tv';
 
 const TEST_ADS = process.env.EXPO_PUBLIC_ADS_MODE === 'test';
@@ -39,22 +39,29 @@ export const AdBanner = () => {
         <GoogleBannerAd
           unitId={UNIT_ID}
           size={BannerAdSize.LARGE_ANCHORED_ADAPTIVE_BANNER}
-          onAdLoaded={() => console.info('[Flix Ads] Banner loaded')}
+          onAdLoaded={() => {
+            console.info('[Flix Ads] Banner loaded');
+            reportBannerAdStatus('تم تحميل الإعلان الشريطي');
+          }}
           onAdFailedToLoad={(error) => {
             console.warn('[Flix Ads] Banner failed:', error);
-            setDiagnostics((current) => ({ ...current, lastError: String(error?.message ?? error) }));
+            reportBannerAdStatus('فشل تحميل الإعلان الشريطي', error);
           }}
         />
       ) : null}
       {TEST_ADS ? (
         <View style={styles.diagnostics}>
-          <Text style={styles.heading}>تشخيص الإعلانات - وضع الاختبار</Text>
+          <Text style={styles.heading}>تشخيص الإعلانات - {diagnostics.mode}</Text>
           <Text style={styles.line}>الموافقة: {diagnostics.consent}</Text>
           <Text style={styles.line}>السماح بطلب الإعلانات: {diagnostics.canRequestAds}</Text>
           <Text style={styles.line}>خدمة Google: {diagnostics.sdk}</Text>
-          <Text style={styles.line}>الإعلان البيني: {diagnostics.interstitial}</Text>
-          <Text style={styles.error}>آخر خطأ: {diagnostics.lastError}</Text>
-          {!showBanner ? <Text style={styles.line}>إعلان الشريط لم يبدأ طلبه بعد.</Text> : null}
+          <Text style={styles.line}>معرّف الشريط: {diagnostics.bannerUnit}</Text>
+          <Text style={styles.line}>حالة الشريط: {diagnostics.banner}</Text>
+          <Text style={styles.error}>خطأ الشريط: {diagnostics.bannerError}</Text>
+          <Text style={styles.line}>معرّف الإعلان البيني: {diagnostics.interstitialUnit}</Text>
+          <Text style={styles.line}>حالة الإعلان البيني: {diagnostics.interstitial}</Text>
+          <Text style={styles.error}>خطأ الإعلان البيني: {diagnostics.interstitialError}</Text>
+          {!showBanner ? <Text style={styles.line}>طلب الشريط غير مفعّل حالياً.</Text> : null}
         </View>
       ) : null}
     </View>
