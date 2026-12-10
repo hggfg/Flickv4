@@ -7,9 +7,8 @@
 #   EXPO_PUBLIC_ADMOB_BANNER_AD_UNIT_ID
 #   EXPO_PUBLIC_ADMOB_INTERSTITIAL_AD_UNIT_ID
 #
-# Merging a PR to main bumps the patch version, builds APK + IPA, and
-# publishes a GitHub Release. Manual runs (workflow_dispatch) only upload
-# artifacts unless you enable create_release.
+# Pushes build APK artifacts only. A GitHub Release is created only when
+# explicitly requested through workflow_dispatch with create_release=true.
 
 name: Build Android & iOS
 
@@ -35,7 +34,7 @@ on:
 
 concurrency:
   group: build-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/v2.x.x' }}
 
 permissions:
   contents: write
@@ -97,9 +96,7 @@ jobs:
           fi
 
           CREATE_RELEASE=false
-          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref }}" = "refs/heads/v2.x.x" ]; then
-            CREATE_RELEASE=true
-          elif [ "${{ github.event.inputs.create_release || 'false' }}" = "true" ]; then
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ github.event.inputs.create_release || 'false' }}" = "true" ]; then
             CREATE_RELEASE=true
           fi
 
