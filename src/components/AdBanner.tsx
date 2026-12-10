@@ -4,7 +4,10 @@ import { BannerAd as GoogleBannerAd, BannerAdSize } from 'react-native-google-mo
 import { getAdsReady, subscribeAdsReady } from '@/src/services/ads';
 import { isTVLayout } from '@/src/utils/tv';
 
-const UNIT_ID = process.env.EXPO_PUBLIC_ADMOB_BANNER_AD_UNIT_ID?.trim() ?? '';
+const TEST_ADS = process.env.EXPO_PUBLIC_ADS_MODE === 'test';
+const UNIT_ID = TEST_ADS
+  ? 'ca-app-pub-3940256099942544/9214589741'
+  : process.env.EXPO_PUBLIC_ADMOB_BANNER_AD_UNIT_ID?.trim() ?? '';
 
 export const AdBanner = () => {
   const [ready, setReady] = useState(getAdsReady());
