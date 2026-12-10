@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { AppState } from 'react-native';
 import {
   NavigationContainer,
   DarkTheme,
@@ -56,7 +57,16 @@ export const AppNavigator = () => {
   const [routeName, setRouteName] = useState<string | undefined>();
 
   useEffect(() => {
+    // Retry consent/SDK initialization when the app returns to the foreground.
+    // A failed or not-yet-eligible initialization must not disable ads forever.
     void initializeAds();
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        console.info('[Flix Ads] App active; retrying initialization');
+        void initializeAds();
+      }
+    });
+    return () => subscription.remove();
   }, []);
   const syncRoute = () => {
     if (!navigationRef.isReady()) return;
