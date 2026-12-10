@@ -14,13 +14,12 @@ buildscript {
 
 allprojects {
     repositories {
-    google()
-    mavenCentral()
-    maven { url 'https://www.jitpack.io'
+        google()
+        mavenCentral()
+        maven { url 'https://www.jitpack.io' }
         // notifee-android-maven: notifee bundles its Android artifact as a local Maven repo.
         maven { url "$rootDir/../node_modules/@notifee/react-native/android/libs" }
     }
-}
 }
 
 apply plugin: "expo-root-project"
