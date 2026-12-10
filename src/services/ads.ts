@@ -39,6 +39,31 @@ let lastShownAt = 0;
 let showTimer: ReturnType<typeof setTimeout> | null = null;
 let showDone: (() => void) | null = null;
 const readyListeners = new Set<(ready: boolean) => void>();
+type AdsDiagnostics = {
+  consent: string;
+  canRequestAds: string;
+  sdk: string;
+  interstitial: string;
+  lastError: string;
+};
+let diagnostics: AdsDiagnostics = {
+  consent: 'لم يبدأ فحص الموافقة',
+  canRequestAds: 'غير معروف',
+  sdk: 'لم يبدأ',
+  interstitial: 'لم يبدأ',
+  lastError: 'لا يوجد',
+};
+const diagnosticsListeners = new Set<(value: AdsDiagnostics) => void>();
+const updateDiagnostics = (patch: Partial<AdsDiagnostics>) => {
+  diagnostics = { ...diagnostics, ...patch };
+  diagnosticsListeners.forEach((listener) => listener({ ...diagnostics }));
+};
+export const getAdsDiagnostics = () => ({ ...diagnostics });
+export const subscribeAdsDiagnostics = (listener: (value: AdsDiagnostics) => void) => {
+  diagnosticsListeners.add(listener);
+  listener({ ...diagnostics });
+  return () => diagnosticsListeners.delete(listener);
+};
 
 const notifyReady = (ready: boolean) => {
   sdkReady = ready;
@@ -66,6 +91,7 @@ const loadNextInterstitial = () => {
   if (!interstitial || loading || loaded || !sdkReady || !UNIT_ID) return;
   loading = true;
   console.info('[Flix Ads] Requesting interstitial load');
+  updateDiagnostics({ interstitial: 'جارٍ طلب إعلان بيني' });
   try {
     interstitial.load();
   } catch (error) {
@@ -79,6 +105,7 @@ const createInterstitial = () => {
   interstitial = InterstitialAd.createForAdRequest(UNIT_ID);
   interstitial.addAdEventListener(AdEventType.LOADED, () => {
     console.info('[Flix Ads] Interstitial loaded');
+    updateDiagnostics({ interstitial: 'تم تحميل الإعلان البيني' });
     loaded = true;
     loading = false;
   });
@@ -94,6 +121,7 @@ const createInterstitial = () => {
   });
   interstitial.addAdEventListener(AdEventType.ERROR, (error) => {
     console.warn('[Flix Ads] Interstitial failed:', error);
+    updateDiagnostics({ interstitial: 'فشل تحميل الإعلان البيني', lastError: String(error?.message ?? error) });
     loaded = false;
     loading = false;
     completeShow();
@@ -103,6 +131,7 @@ const createInterstitial = () => {
 
 export const initializeAds = (): Promise<boolean> => {
   if (Platform.OS !== 'android' || isTVLayout || !UNIT_ID) {
+    updateDiagnostics({ sdk: Platform.OS !== 'android' ? 'غير مدعوم على هذه المنصة' : isTVLayout ? 'غير مفعّل على التلفاز' : 'معرّف الإعلان غير موجود' });
     console.info('[Flix Ads] Initialization skipped:', {
       platform: Platform.OS,
       isTVLayout,
@@ -122,26 +151,31 @@ export const initializeAds = (): Promise<boolean> => {
         await withTimeout(AdsConsent.gatherConsent(), CONSENT_TIMEOUT_MS, 'UMP consent gathering');
       } catch (error) {
         console.warn('[Flix Ads] UMP gatherConsent failed:', error);
+        updateDiagnostics({ consent: 'تعذر إكمال فحص الموافقة', lastError: String(error?.message ?? error) });
         // Continue to inspect the persisted consent state below.
       }
       const consent = await withTimeout(AdsConsent.getConsentInfo(), CONSENT_INFO_TIMEOUT_MS, 'UMP consent info');
+      updateDiagnostics({ consent: String(consent.status), canRequestAds: consent.canRequestAds ? 'نعم' : 'لا' });
       console.info('[Flix Ads] UMP consent state:', {
         canRequestAds: consent.canRequestAds,
         status: consent.status,
         isConsentFormAvailable: consent.isConsentFormAvailable,
       });
       if (!consent.canRequestAds) {
+        updateDiagnostics({ sdk: 'متوقف: الموافقة لا تسمح بطلب الإعلانات' });
         console.warn('[Flix Ads] Ads blocked by UMP; will retry when app returns to foreground');
         notifyReady(false);
         return false;
       }
       await withTimeout(mobileAds().initialize(), SDK_INIT_TIMEOUT_MS, 'Google Mobile Ads SDK initialization');
       console.info('[Flix Ads] Google Mobile Ads SDK initialized');
+      updateDiagnostics({ sdk: 'جاهز' });
       notifyReady(true);
       createInterstitial();
       return true;
     } catch (error) {
       console.warn('[Flix Ads] Initialization failed:', error);
+      updateDiagnostics({ sdk: 'فشل التهيئة', lastError: String(error?.message ?? error) });
       notifyReady(false);
       return false;
     }
