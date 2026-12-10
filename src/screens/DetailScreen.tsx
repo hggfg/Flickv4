@@ -1273,8 +1273,8 @@ export const DetailScreen = ({
         }}
         onClose={() => setPartyOpen(false)}
       />
+      <AdBanner />
     </Box>
-    <AdBanner />
   );
 };
 
