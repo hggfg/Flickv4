@@ -892,6 +892,7 @@ export const DetailScreen = ({
         showsVerticalScrollIndicator={false}
         onScroll={onScroll}
         scrollEventThrottle={16}
+        contentContainerStyle={{ paddingBottom: 88 }}
       >
         {/* Hero */}
         <Box style={{ height: heroHeight }} className="w-full">
