@@ -20,8 +20,10 @@ export const AdBanner = () => {
       <GoogleBannerAd
         unitId={UNIT_ID}
         size={BannerAdSize.LARGE_ANCHORED_ADAPTIVE_BANNER}
-        onAdFailedToLoad={() => {
-          // No fill or network errors must never affect app navigation.
+        onAdLoaded={() => console.info('[Flix Ads] Banner loaded')}
+        onAdFailedToLoad={(error) => {
+          console.warn('[Flix Ads] Banner failed:', error);
+          // Ad errors must never affect app navigation.
         }}
       />
     </View>
