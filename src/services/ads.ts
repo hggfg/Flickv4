@@ -7,7 +7,10 @@ import mobileAds, {
 } from 'react-native-google-mobile-ads';
 import { isTVLayout } from '@/src/utils/tv';
 
-const UNIT_ID = process.env.EXPO_PUBLIC_ADMOB_INTERSTITIAL_AD_UNIT_ID?.trim() ?? '';
+const TEST_ADS = process.env.EXPO_PUBLIC_ADS_MODE === 'test';
+const UNIT_ID = TEST_ADS
+  ? 'ca-app-pub-3940256099942544/1033173712'
+  : process.env.EXPO_PUBLIC_ADMOB_INTERSTITIAL_AD_UNIT_ID?.trim() ?? '';
 const LAST_SHOWN_KEY = '@flix/ads/last-interstitial-shown-at';
 const COOLDOWN_MS = 3 * 60 * 1000;
 const LOAD_TIMEOUT_MS = 2500;
