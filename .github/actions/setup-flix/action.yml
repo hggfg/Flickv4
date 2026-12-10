@@ -71,6 +71,11 @@ runs:
         [[ "$EXPO_PUBLIC_ADMOB_BANNER_AD_UNIT_ID" =~ ^ca-app-pub-[0-9]+/[0-9]+$ ]]
         [[ "$EXPO_PUBLIC_ADMOB_INTERSTITIAL_AD_UNIT_ID" =~ ^ca-app-pub-[0-9]+/[0-9]+$ ]]
         [[ "$EXPO_PUBLIC_ADS_MODE" == 'test' || "$EXPO_PUBLIC_ADS_MODE" == 'production' ]]
+        # Use Google's sample AdMob app ID with Google's demo ad units in test builds.
+        if [[ "$EXPO_PUBLIC_ADS_MODE" == 'test' ]]; then
+          EXPO_PUBLIC_ADMOB_ANDROID_APP_ID='ca-app-pub-3940256099942544~3347511713'
+          export EXPO_PUBLIC_ADMOB_ANDROID_APP_ID
+        fi
         umask 077
         cat > .env <<EOF
         EXPO_PUBLIC_TMDB_API_KEY=${EXPO_PUBLIC_TMDB_API_KEY}
