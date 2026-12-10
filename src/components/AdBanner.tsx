@@ -11,7 +11,21 @@ const UNIT_ID = TEST_ADS
 
 export const AdBanner = () => {
   const [ready, setReady] = useState(getAdsReady());
-  useEffect(() => subscribeAdsReady(setReady), []);
+  useEffect(() => {
+    const unsubscribe = subscribeAdsReady((nextReady) => {
+      console.info('[Flix Ads] Banner readiness changed:', nextReady);
+      setReady(nextReady);
+    });
+    return unsubscribe;
+  }, []);
+
+  useEffect(() => {
+    if (!ready) console.info('[Flix Ads] Banner not rendered: SDK is not ready');
+    else if (!UNIT_ID) console.warn('[Flix Ads] Banner not rendered: missing ad unit ID');
+    else if (Platform.OS !== 'android') console.info('[Flix Ads] Banner not rendered: non-Android platform');
+    else if (isTVLayout) console.info('[Flix Ads] Banner not rendered: TV layout');
+    else console.info('[Flix Ads] Requesting banner ad');
+  }, [ready]);
 
   if (!ready || !UNIT_ID || Platform.OS !== 'android' || isTVLayout) return null;
 
