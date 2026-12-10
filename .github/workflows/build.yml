@@ -7,8 +7,9 @@
 #   EXPO_PUBLIC_ADMOB_BANNER_AD_UNIT_ID
 #   EXPO_PUBLIC_ADMOB_INTERSTITIAL_AD_UNIT_ID
 #
-# Pushes build APK artifacts only. A GitHub Release is created only when
-# explicitly requested through workflow_dispatch with create_release=true.
+# Android builds always produce an APK. A Play-uploadable AAB is produced
+# when the four ANDROID_KEYSTORE_* / ANDROID_KEY_* repository secrets are set.
+# A GitHub Release is created only when explicitly requested.
 
 name: Build Android & iOS
 
@@ -23,7 +24,7 @@ on:
         required: false
         type: string
       android_version_code:
-        description: ANDROID_VERSION_CODE (must increase each APK). Empty is derived from APP_VERSION.
+        description: ANDROID_VERSION_CODE (must increase for every Play upload). Empty is derived from APP_VERSION.
         required: false
         type: string
       create_release:
@@ -106,7 +107,7 @@ jobs:
           echo "Building Flix ${VERSION} (${CODE}), release=${CREATE_RELEASE}, previous_tag=${LATEST_TAG:-none}"
 
   android:
-    name: Android APK
+    name: Android APK and Play AAB
     needs: version
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -138,24 +139,65 @@ jobs:
           # Install platform-tools explicitly; Gradle can resolve the required SDK platform/build-tools.
           packages: platform-tools
 
+      - name: Prepare Google Play upload signing key
+        id: play-signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ] || [ -z "$ANDROID_KEY_ALIAS" ] || [ -z "$ANDROID_KEY_PASSWORD" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Play AAB skipped: configure all four Android signing secrets."
+            exit 0
+          fi
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
+          test -s android/app/upload-keystore.jks
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
       - name: Assemble release APK
         working-directory: android
         env:
           ORG_GRADLE_PROJECT_reactNativeArchitectures: armeabi-v7a,arm64-v8a
+          ANDROID_KEYSTORE_PATH: app/upload-keystore.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
 
-      - name: Rename APK
-        run: |
-          cp android/app/build/outputs/apk/release/app-release.apk \
-            "Flix-${{ needs.version.outputs.app_version }}.apk"
+      - name: Build Google Play App Bundle
+        if: steps.play-signing.outputs.ready == 'true'
+        working-directory: android
+        env:
+          ORG_GRADLE_PROJECT_reactNativeArchitectures: armeabi-v7a,arm64-v8a
+          ANDROID_KEYSTORE_PATH: app/upload-keystore.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew bundleRelease --no-daemon
 
-      - name: Upload APK
+      - name: Collect Android build outputs
+        env:
+          APP_VERSION: ${{ needs.version.outputs.app_version }}
+          PLAY_SIGNING_READY: ${{ steps.play-signing.outputs.ready }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp android/app/build/outputs/apk/release/app-release.apk "dist/Flix-${APP_VERSION}.apk"
+          if [ "$PLAY_SIGNING_READY" = "true" ]; then
+            cp android/app/build/outputs/bundle/release/app-release.aab "dist/Flix-${APP_VERSION}.aab"
+          fi
+
+      - name: Upload Android APK and optional AAB
         uses: actions/upload-artifact@v4
         with:
           name: Flix-${{ needs.version.outputs.app_version }}-android
-          path: Flix-${{ needs.version.outputs.app_version }}.apk
+          path: dist/*
           if-no-files-found: error
 
   ios:
