@@ -66,10 +66,10 @@ export const AdBanner = () => {
           <Text style={styles.line}>الموافقة: {diagnostics.consent}</Text>
           <Text style={styles.line}>السماح بطلب الإعلانات: {diagnostics.canRequestAds}</Text>
           <Text style={styles.line}>خدمة Google: {diagnostics.sdk}</Text>
-          <Text style={styles.line}>معرّف الشريط: {diagnostics.bannerUnit}</Text>
+          <Text style={[styles.line, styles.ltr]}>معرّف الشريط: {diagnostics.bannerUnit}</Text>
           <Text style={styles.line}>حالة الشريط: {diagnostics.banner}</Text>
           <Text style={styles.error}>خطأ الشريط: {diagnostics.bannerError}</Text>
-          <Text style={styles.line}>معرّف الإعلان البيني: {diagnostics.interstitialUnit}</Text>
+          <Text style={[styles.line, styles.ltr]}>معرّف الإعلان البيني: {diagnostics.interstitialUnit}</Text>
           <Text style={styles.line}>حالة الإعلان البيني: {diagnostics.interstitial}</Text>
           <Text style={styles.error}>خطأ الإعلان البيني: {diagnostics.interstitialError}</Text>
           <Text style={styles.line}>حالة فاحص الإعلانات: {diagnostics.inspector}</Text>
@@ -99,6 +99,7 @@ const styles = StyleSheet.create({
   heading: { color: '#FFFFFF', fontSize: 12, fontWeight: '700', marginBottom: 4 },
   line: { color: '#FFFFFF', fontSize: 11, marginTop: 2 },
   error: { color: '#FF8A80', fontSize: 10, marginTop: 3 },
+  ltr: { writingDirection: 'ltr', textAlign: 'left' },
   inspectorButton: { backgroundColor: '#D71920', borderRadius: 6, paddingHorizontal: 12, paddingVertical: 9, marginTop: 8, alignSelf: 'stretch', alignItems: 'center' },
   inspectorButtonMuted: { opacity: 0.5 },
   inspectorButtonText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
