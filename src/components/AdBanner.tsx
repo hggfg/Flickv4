@@ -1,0 +1,38 @@
+import { useEffect, useState } from 'react';
+import { Platform, StyleSheet, View } from 'react-native';
+import { BannerAd as GoogleBannerAd, BannerAdSize } from 'react-native-google-mobile-ads';
+import { getAdsReady, subscribeAdsReady } from '@/src/services/ads';
+import { isTVLayout } from '@/src/utils/tv';
+
+const UNIT_ID = process.env.EXPO_PUBLIC_ADMOB_BANNER_AD_UNIT_ID?.trim() ?? '';
+
+export const AdBanner = () => {
+  const [ready, setReady] = useState(getAdsReady());
+  useEffect(() => subscribeAdsReady(setReady), []);
+
+  if (!ready || !UNIT_ID || Platform.OS !== 'android' || isTVLayout) return null;
+
+  return (
+    <View pointerEvents="box-none" style={styles.container}>
+      <GoogleBannerAd
+        unitId={UNIT_ID}
+        size={BannerAdSize.LARGE_ANCHORED_ADAPTIVE_BANNER}
+        onAdFailedToLoad={() => {
+          // No fill or network errors must never affect app navigation.
+        }}
+      />
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    alignItems: 'center',
+    backgroundColor: '#000000',
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
+    zIndex: 20,
+  },
+});
