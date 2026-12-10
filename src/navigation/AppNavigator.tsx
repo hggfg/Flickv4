@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   NavigationContainer,
   DarkTheme,
@@ -26,6 +26,7 @@ import { PartyLinkHandler } from '@/src/components/party/PartyLinkHandler';
 import { PartySessionBar } from '@/src/components/party/PartySessionBar';
 import { isTVLayout } from '@/src/utils/tv';
 import { isTablet } from '@/src/utils/responsive';
+import { initializeAds } from '@/src/services/ads';
 import type { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -53,6 +54,10 @@ const navTheme = {
 
 export const AppNavigator = () => {
   const [routeName, setRouteName] = useState<string | undefined>();
+
+  useEffect(() => {
+    void initializeAds();
+  }, []);
   const syncRoute = () => {
     if (!navigationRef.isReady()) return;
     setRouteName(navigationRef.getCurrentRoute()?.name);
