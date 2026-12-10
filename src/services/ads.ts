@@ -52,6 +52,7 @@ type AdsDiagnostics = {
   sdk: string;
   banner: string;
   interstitial: string;
+  inspector: string;
   bannerUnit: string;
   interstitialUnit: string;
   bannerError: string;
@@ -64,6 +65,7 @@ let diagnostics: AdsDiagnostics = {
   sdk: 'لم يبدأ',
   banner: 'لم يبدأ',
   interstitial: 'لم يبدأ',
+  inspector: 'غير مفتوح',
   bannerUnit: maskUnitId(
     TEST_ADS ? 'ca-app-pub-3940256099942544/9214589741' : process.env.EXPO_PUBLIC_ADMOB_BANNER_AD_UNIT_ID?.trim() ?? '',
   ),
@@ -93,6 +95,25 @@ export const subscribeAdsDiagnostics = (listener: (value: AdsDiagnostics) => voi
 const notifyReady = (ready: boolean) => {
   sdkReady = ready;
   readyListeners.forEach((listener) => listener(ready));
+};
+
+export const openAdsInspector = async (): Promise<void> => {
+  if (Platform.OS !== 'android') {
+    updateDiagnostics({ inspector: 'فاحص الإعلانات متاح هنا على Android فقط' });
+    return;
+  }
+  if (!sdkReady) {
+    updateDiagnostics({ inspector: 'لم يجهز Google Mobile Ads SDK بعد' });
+    return;
+  }
+  try {
+    updateDiagnostics({ inspector: 'جارٍ فتح فاحص الإعلانات' });
+    await mobileAds().openAdInspector();
+    updateDiagnostics({ inspector: 'أُغلق فاحص الإعلانات' });
+  } catch (error) {
+    console.warn('[Flix Ads] Ad Inspector failed:', error);
+    updateDiagnostics({ inspector: 'تعذر فتح الفاحص: ' + String(error) });
+  }
 };
 
 export const getAdsReady = () => sdkReady;
