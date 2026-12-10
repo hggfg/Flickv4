@@ -23,11 +23,22 @@ export const AdBanner = () => {
   useEffect(() => subscribeAdsDiagnostics(setDiagnostics), []);
 
   useEffect(() => {
-    if (!ready) console.info('[Flix Ads] Banner not rendered: SDK is not ready');
-    else if (!UNIT_ID) console.warn('[Flix Ads] Banner not rendered: missing ad unit ID');
-    else if (Platform.OS !== 'android') console.info('[Flix Ads] Banner not rendered: non-Android platform');
-    else if (isTVLayout) console.info('[Flix Ads] Banner not rendered: TV layout');
-    else console.info('[Flix Ads] Requesting banner ad');
+    if (!ready) {
+      reportBannerAdStatus('بانتظار جاهزية خدمة Google');
+      console.info('[Flix Ads] Banner not rendered: SDK is not ready');
+    } else if (!UNIT_ID) {
+      reportBannerAdStatus('لم يبدأ الطلب: معرّف الشريط غير موجود');
+      console.warn('[Flix Ads] Banner not rendered: missing ad unit ID');
+    } else if (Platform.OS !== 'android') {
+      reportBannerAdStatus('غير مدعوم على هذه المنصة');
+      console.info('[Flix Ads] Banner not rendered: non-Android platform');
+    } else if (isTVLayout) {
+      reportBannerAdStatus('غير مفعّل على التلفاز');
+      console.info('[Flix Ads] Banner not rendered: TV layout');
+    } else {
+      reportBannerAdStatus('جارٍ طلب الإعلان الشريطي');
+      console.info('[Flix Ads] Requesting banner ad');
+    }
   }, [ready]);
 
   if (Platform.OS !== 'android' || isTVLayout) return null;
