@@ -71,6 +71,7 @@
           "microphonePermission": "Flix uses the microphone so you can join a watch-party video call."
         }
       ]
-    ]
+    ],
+    "newArchEnabled": true
   }
 }
