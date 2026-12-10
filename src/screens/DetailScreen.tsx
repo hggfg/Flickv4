@@ -71,6 +71,8 @@ import {
 } from '@/components/ui/button';
 import { TrailerWebView } from '@/src/components/TrailerWebView';
 import { ContentCard } from '@/src/components/ContentCard';
+import { AdBanner } from '@/src/components/AdBanner';
+import { showInterstitialBeforePlayback } from '@/src/services/ads';
 import { getGridColumns } from '@/src/utils/responsive';
 import { SeasonEpisodePicker } from '@/src/components/SeasonEpisodePicker';
 import { Focusable } from '@/src/components/Focusable';
@@ -254,11 +256,12 @@ export const DetailScreen = ({
 
   const firstEpisode = episodes[0];
 
-  const play = (opts?: {
+  const play = async (opts?: {
     season?: number;
     episode?: number;
     label?: string;
   }) => {
+    await showInterstitialBeforePlayback();
     navigation.navigate('Player', {
       item,
       title: opts?.label ?? getTitle(displayItem),
@@ -579,12 +582,15 @@ export const DetailScreen = ({
 
   const onPlayLocalMovie = useCallback(() => {
     if (!movieJob) return;
-    navigation.navigate('Player', {
-      item,
-      title: getTitle(displayItem),
-      localSourceId: movieJob.id,
-    });
-  }, [movieJob, item, navigation]);
+    void (async () => {
+      await showInterstitialBeforePlayback();
+      navigation.navigate('Player', {
+        item,
+        title: getTitle(displayItem),
+        localSourceId: movieJob.id,
+      });
+    })();
+  }, [movieJob, item, navigation, displayItem]);
 
   const onDeleteLocalMovie = useCallback(() => {
     if (!movieJob) return;
