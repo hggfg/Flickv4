@@ -13,7 +13,7 @@ const UNIT_ID = TEST_ADS
   : process.env.EXPO_PUBLIC_ADMOB_INTERSTITIAL_AD_UNIT_ID?.trim() ?? '';
 const LAST_SHOWN_KEY = '@flix/ads/last-interstitial-shown-at';
 const COOLDOWN_MS = 3 * 60 * 1000;
-const LOAD_TIMEOUT_MS = 2500;
+const LOAD_TIMEOUT_MS = 10000;
 const SHOW_TIMEOUT_MS = 15000;
 
 let initialization: Promise<boolean> | null = null;
@@ -53,10 +53,12 @@ const completeShow = () => {
 const loadNextInterstitial = () => {
   if (!interstitial || loading || loaded || !sdkReady || !UNIT_ID) return;
   loading = true;
+  console.info('[Flix Ads] Requesting interstitial load');
   try {
     interstitial.load();
-  } catch {
+  } catch (error) {
     loading = false;
+    console.warn('[Flix Ads] Interstitial load threw:', error);
   }
 };
 
@@ -89,6 +91,13 @@ const createInterstitial = () => {
 
 export const initializeAds = (): Promise<boolean> => {
   if (Platform.OS !== 'android' || isTVLayout || !UNIT_ID) {
+    console.info('[Flix Ads] Initialization skipped:', {
+      platform: Platform.OS,
+      isTVLayout,
+      hasAdUnitId: Boolean(UNIT_ID),
+      adsMode: TEST_ADS ? 'test' : 'production',
+    });
+    notifyReady(false);
     return Promise.resolve(false);
   }
   if (initialization) return initialization;
@@ -110,7 +119,8 @@ export const initializeAds = (): Promise<boolean> => {
         isConsentFormAvailable: consent.isConsentFormAvailable,
       });
       if (!consent.canRequestAds) {
-        console.warn('[Flix Ads] Ads blocked: UMP canRequestAds is false');
+        console.warn('[Flix Ads] Ads blocked by UMP; will retry when app returns to foreground');
+        notifyReady(false);
         return false;
       }
       await mobileAds().initialize();
@@ -141,6 +151,8 @@ const waitForLoad = () =>
         resolve(true);
       } else if (Date.now() - startedAt >= LOAD_TIMEOUT_MS) {
         clearInterval(poll);
+        loading = false;
+        console.warn('[Flix Ads] Interstitial load timed out after', LOAD_TIMEOUT_MS, 'ms');
         resolve(false);
       }
     }, 100);
@@ -175,16 +187,19 @@ export const showInterstitialBeforePlayback = async (): Promise<void> => {
       showDone = resolve;
       showTimer = setTimeout(completeShow, SHOW_TIMEOUT_MS);
       try {
-        void interstitial?.show().catch(() => {
+        void interstitial?.show().catch((error) => {
+          console.warn('[Flix Ads] Interstitial show failed:', error);
           loaded = false;
           completeShow();
         });
-      } catch {
+      } catch (error) {
+        console.warn('[Flix Ads] Interstitial show threw:', error);
         loaded = false;
         completeShow();
       }
     });
-  } catch {
+  } catch (error) {
+    console.warn('[Flix Ads] Unexpected interstitial flow error:', error);
     // Ads are strictly optional: never block playback because of an ad error.
   } finally {
     preparingToShow = false;
