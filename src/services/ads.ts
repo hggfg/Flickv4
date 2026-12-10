@@ -39,19 +39,37 @@ let lastShownAt = 0;
 let showTimer: ReturnType<typeof setTimeout> | null = null;
 let showDone: (() => void) | null = null;
 const readyListeners = new Set<(ready: boolean) => void>();
+const maskUnitId = (unitId: string) => {
+  if (!unitId) return 'غير متوفر';
+  if (TEST_ADS) return unitId;
+  return unitId.replace(/(ca-app-pub-\\d+\\/)\\d+$/, '$1••••');
+};
+
 type AdsDiagnostics = {
+  mode: string;
   consent: string;
   canRequestAds: string;
   sdk: string;
+  banner: string;
   interstitial: string;
-  lastError: string;
+  bannerUnit: string;
+  interstitialUnit: string;
+  bannerError: string;
+  interstitialError: string;
 };
 let diagnostics: AdsDiagnostics = {
+  mode: TEST_ADS ? 'TEST' : 'PRODUCTION',
   consent: 'لم يبدأ فحص الموافقة',
   canRequestAds: 'غير معروف',
   sdk: 'لم يبدأ',
+  banner: 'لم يبدأ',
   interstitial: 'لم يبدأ',
-  lastError: 'لا يوجد',
+  bannerUnit: maskUnitId(
+    TEST_ADS ? 'ca-app-pub-3940256099942544/9214589741' : process.env.EXPO_PUBLIC_ADMOB_BANNER_AD_UNIT_ID?.trim() ?? '',
+  ),
+  interstitialUnit: maskUnitId(UNIT_ID),
+  bannerError: 'لا يوجد',
+  interstitialError: 'لا يوجد',
 };
 const diagnosticsListeners = new Set<(value: AdsDiagnostics) => void>();
 const updateDiagnostics = (patch: Partial<AdsDiagnostics>) => {
@@ -59,6 +77,13 @@ const updateDiagnostics = (patch: Partial<AdsDiagnostics>) => {
   diagnosticsListeners.forEach((listener) => listener({ ...diagnostics }));
 };
 export const getAdsDiagnostics = () => ({ ...diagnostics });
+export const reportBannerAdStatus = (status: string, error?: unknown) => {
+  updateDiagnostics({
+    banner: status,
+    ...(error !== undefined ? { bannerError: String(error) } : {}),
+  });
+};
+
 export const subscribeAdsDiagnostics = (listener: (value: AdsDiagnostics) => void) => {
   diagnosticsListeners.add(listener);
   listener({ ...diagnostics });
@@ -91,12 +116,13 @@ const loadNextInterstitial = () => {
   if (!interstitial || loading || loaded || !sdkReady || !UNIT_ID) return;
   loading = true;
   console.info('[Flix Ads] Requesting interstitial load');
-  updateDiagnostics({ interstitial: 'جارٍ طلب إعلان بيني' });
+  updateDiagnostics({ interstitial: 'جارٍ طلب إعلان بيني', interstitialError: 'لا يوجد' });
   try {
     interstitial.load();
   } catch (error) {
     loading = false;
     console.warn('[Flix Ads] Interstitial load threw:', error);
+    updateDiagnostics({ interstitial: 'تعذر بدء طلب الإعلان البيني', interstitialError: String(error) });
   }
 };
 
@@ -105,7 +131,7 @@ const createInterstitial = () => {
   interstitial = InterstitialAd.createForAdRequest(UNIT_ID);
   interstitial.addAdEventListener(AdEventType.LOADED, () => {
     console.info('[Flix Ads] Interstitial loaded');
-    updateDiagnostics({ interstitial: 'تم تحميل الإعلان البيني' });
+    updateDiagnostics({ interstitial: 'تم تحميل الإعلان البيني', interstitialError: 'لا يوجد' });
     loaded = true;
     loading = false;
   });
@@ -121,7 +147,7 @@ const createInterstitial = () => {
   });
   interstitial.addAdEventListener(AdEventType.ERROR, (error) => {
     console.warn('[Flix Ads] Interstitial failed:', error);
-    updateDiagnostics({ interstitial: 'فشل تحميل الإعلان البيني', lastError: String(error) });
+    updateDiagnostics({ interstitial: 'فشل تحميل الإعلان البيني', interstitialError: String(error) });
     loaded = false;
     loading = false;
     completeShow();
@@ -199,6 +225,7 @@ const waitForLoad = () =>
         clearInterval(poll);
         loading = false;
         console.warn('[Flix Ads] Interstitial load timed out after', LOAD_TIMEOUT_MS, 'ms');
+        updateDiagnostics({ interstitial: 'انتهت مهلة تحميل الإعلان البيني', interstitialError: 'انتهت المهلة دون استلام إعلان' });
         resolve(false);
       }
     }, 100);
