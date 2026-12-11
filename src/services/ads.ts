@@ -39,6 +39,16 @@ let lastShownAt = 0;
 let showTimer: ReturnType<typeof setTimeout> | null = null;
 let showDone: (() => void) | null = null;
 const readyListeners = new Set<(ready: boolean) => void>();
+const formatAdError = (error: unknown): string => {
+  if (error && typeof error === 'object') {
+    const value = error as { code?: unknown; message?: unknown };
+    const code = value.code == null ? '' : String(value.code);
+    const message = value.message == null ? '' : String(value.message);
+    if (code || message) return [code, message].filter(Boolean).join(': ');
+  }
+  return String(error);
+};
+
 const maskUnitId = (unitId: string) => {
   if (!unitId) return 'غير متوفر';
   if (TEST_ADS) return unitId;
@@ -168,7 +178,7 @@ const createInterstitial = () => {
   });
   interstitial.addAdEventListener(AdEventType.ERROR, (error) => {
     console.warn('[Flix Ads] Interstitial failed:', error);
-    updateDiagnostics({ interstitial: 'فشل تحميل الإعلان البيني', interstitialError: String(error) });
+    updateDiagnostics({ interstitial: 'فشل تحميل الإعلان البيني', interstitialError: formatAdError(error) });
     loaded = false;
     loading = false;
     completeShow();
@@ -177,12 +187,11 @@ const createInterstitial = () => {
 };
 
 export const initializeAds = (): Promise<boolean> => {
-  if (Platform.OS !== 'android' || isTVLayout || !UNIT_ID) {
-    updateDiagnostics({ sdk: Platform.OS !== 'android' ? 'غير مدعوم على هذه المنصة' : isTVLayout ? 'غير مفعّل على التلفاز' : 'معرّف الإعلان غير موجود' });
+  if (Platform.OS !== 'android' || isTVLayout) {
+    updateDiagnostics({ sdk: Platform.OS !== 'android' ? 'غير مدعوم على هذه المنصة' : 'غير مفعّل على التلفاز' });
     console.info('[Flix Ads] Initialization skipped:', {
       platform: Platform.OS,
       isTVLayout,
-      hasAdUnitId: Boolean(UNIT_ID),
       adsMode: TEST_ADS ? 'test' : 'production',
     });
     notifyReady(false);
@@ -203,6 +212,11 @@ export const initializeAds = (): Promise<boolean> => {
       }
       const consent = await withTimeout(AdsConsent.getConsentInfo(), CONSENT_INFO_TIMEOUT_MS, 'UMP consent info');
       updateDiagnostics({ consent: String(consent.status), canRequestAds: consent.canRequestAds ? 'نعم' : 'لا' });
+      console.info('[Flix Ads] Consent/request configuration:', {
+        adsMode: TEST_ADS ? 'test' : 'production',
+        bannerUnitId: diagnostics.bannerUnit,
+        interstitialUnitId: diagnostics.interstitialUnit,
+      });
       console.info('[Flix Ads] UMP consent state:', {
         canRequestAds: consent.canRequestAds,
         status: consent.status,
@@ -210,7 +224,7 @@ export const initializeAds = (): Promise<boolean> => {
       });
       if (!consent.canRequestAds) {
         updateDiagnostics({ sdk: 'متوقف: الموافقة لا تسمح بطلب الإعلانات' });
-        console.warn('[Flix Ads] Ads blocked by UMP; will retry when app returns to foreground');
+        console.warn('[Flix Ads] Ads blocked by UMP: canRequestAds=false; no ad requests will be made');
         notifyReady(false);
         return false;
       }
@@ -218,7 +232,12 @@ export const initializeAds = (): Promise<boolean> => {
       console.info('[Flix Ads] Google Mobile Ads SDK initialized');
       updateDiagnostics({ sdk: 'جاهز' });
       notifyReady(true);
-      createInterstitial();
+      if (UNIT_ID) {
+        createInterstitial();
+      } else {
+        updateDiagnostics({ interstitial: 'معرّف الإعلان البيني غير موجود؛ البانر مستقل ويمكنه العمل' });
+        console.warn('[Flix Ads] Interstitial disabled: missing interstitial unit ID; banner initialization remains available');
+      }
       return true;
     } catch (error) {
       console.warn('[Flix Ads] Initialization failed:', error);
