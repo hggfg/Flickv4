@@ -37,6 +37,7 @@ module.exports = ({ config }) => {
         'react-native-google-mobile-ads',
         {
           androidAppId,
+          androidSdk: process.env.EXPO_PUBLIC_ADS_MODE === 'test' ? 'nextgen' : 'classic',
           delayAppMeasurementInit: true,
         },
       ],
