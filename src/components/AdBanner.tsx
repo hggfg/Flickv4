@@ -55,7 +55,7 @@ export const AdBanner = () => {
             reportBannerAdStatus('تم تحميل الإعلان الشريطي');
           }}
           onAdFailedToLoad={(error) => {
-            console.warn('[Flix Ads] Banner failed:', error);
+            console.warn('[Flix Ads] Banner failed:', { code: error.code, message: error.message, error });
             reportBannerAdStatus('فشل تحميل الإعلان الشريطي', error);
           }}
         />
